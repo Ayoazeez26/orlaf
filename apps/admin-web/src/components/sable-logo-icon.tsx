@@ -27,28 +27,13 @@ export function SableLogoIcon({ className, size = "md" }: SableLogoIconProps) {
     )
   }
 
+  // Brand bronze logo in both themes (matches the mobile app).
   return (
-    <>
-      <img
-        src="/images/sable-logo.png"
-        alt=""
-        aria-hidden
-        className={cn(
-          "w-auto shrink-0 object-contain dark:hidden",
-          sizeClass,
-          className
-        )}
-      />
-      <img
-        src="/images/sable-logo-white.png"
-        alt=""
-        aria-hidden
-        className={cn(
-          "hidden w-auto shrink-0 object-contain dark:block",
-          sizeClass,
-          className
-        )}
-      />
-    </>
+    <img
+      src="/images/sable-logo.png"
+      alt=""
+      aria-hidden
+      className={cn("w-auto shrink-0 object-contain", sizeClass, className)}
+    />
   )
 }
