@@ -45,13 +45,6 @@ export interface SpendCategory {
   percent: number
 }
 
-export interface CoinAnalyticsMetric {
-  label: string
-  value: string
-  changePercent: number
-  increaseIsGood: boolean
-}
-
 export interface CoinEconomySettings {
   coinName: string
   baseConversionRate: string

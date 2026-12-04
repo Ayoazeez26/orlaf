@@ -60,20 +60,14 @@ export interface PurchaseRecord {
 
 export interface MrrTrendPoint {
   month: string
-  amount: number
+  /** Null for months before subscription history was recorded. */
+  amount: number | null
 }
 
 export interface PlanMixItem {
   label: string
   percent: number
   count: number
-}
-
-export interface SubscriptionAnalyticsMetric {
-  label: string
-  value: string
-  changePercent: number
-  increaseIsGood: boolean
 }
 
 export interface SubscriptionSettings {

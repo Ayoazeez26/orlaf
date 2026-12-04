@@ -5,6 +5,7 @@ import type {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   approveAdminPayout,
+  fetchAdminPayoutAnalytics,
   fetchAdminPayoutStats,
   listAdminPayouts,
   markAdminPayoutPaid,
@@ -15,6 +16,7 @@ export const payoutKeys = {
   list: (query: AdminPayoutListQuery = {}) =>
     [...payoutKeys.all, "list", query] as const,
   stats: () => [...payoutKeys.all, "stats"] as const,
+  analytics: () => [...payoutKeys.all, "analytics"] as const,
 }
 
 export function useAdminPayouts(query: AdminPayoutListQuery = {}) {
@@ -28,6 +30,13 @@ export function useAdminPayoutStats() {
   return useQuery({
     queryKey: payoutKeys.stats(),
     queryFn: () => fetchAdminPayoutStats(),
+  })
+}
+
+export function useAdminPayoutAnalytics() {
+  return useQuery({
+    queryKey: payoutKeys.analytics(),
+    queryFn: () => fetchAdminPayoutAnalytics(),
   })
 }
 

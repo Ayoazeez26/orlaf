@@ -29,14 +29,6 @@ export interface TopEarner {
   percent: number
 }
 
-export interface PayoutAnalyticsMetric {
-  label: string
-  value: string
-  changePercent: number
-  /** Whether an increase is good (e.g. on-time rate) or bad (e.g. hold-over balance). */
-  increaseIsGood: boolean
-}
-
 export interface PayoutSettings {
   defaultCreatorShare: number
   verifiedCreatorShare: number

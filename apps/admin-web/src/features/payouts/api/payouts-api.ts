@@ -1,4 +1,5 @@
 import type {
+  AdminPayoutAnalytics,
   AdminPayoutListQuery,
   AdminPayoutListResponse,
   AdminPayoutStats,
@@ -11,6 +12,10 @@ const BASE = "/api/v1/admin/payouts"
 
 export function fetchAdminPayoutStats(): Promise<AdminPayoutStats> {
   return apiRequest<AdminPayoutStats>(`${BASE}/stats`)
+}
+
+export function fetchAdminPayoutAnalytics(): Promise<AdminPayoutAnalytics> {
+  return apiRequest<AdminPayoutAnalytics>(`${BASE}/analytics`)
 }
 
 function mapPayoutStatus(

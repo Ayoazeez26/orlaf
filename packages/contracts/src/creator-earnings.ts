@@ -131,6 +131,45 @@ export interface AdminPayoutListQuery {
   pageSize?: number
 }
 
+/** A figure for the last 30 days next to the same figure for the 30 before. */
+export interface AdminPayoutPeriodValue {
+  /** Null when there was nothing to measure (e.g. no payouts settled). */
+  current: number | null
+  previous: number | null
+}
+
+export interface AdminPayoutTrendPoint {
+  /** Calendar month in Africa/Lagos time, "YYYY-MM". */
+  month: string
+  paid_minor: number
+}
+
+export interface AdminPayoutTopEarner {
+  creator_id: string
+  name: string
+  /** Gift and unlock earnings credited since `cycle_start`. */
+  earned_minor: number
+}
+
+export interface AdminPayoutAnalytics {
+  currency: string
+  /** Paid payouts per month, oldest first: the current month and the 5 before. */
+  trend: AdminPayoutTrendPoint[]
+  /** Paid in the last 30 days vs the 30 before. */
+  paid_minor: AdminPayoutPeriodValue
+  /** Start of the current cycle (calendar month, Africa/Lagos), ISO. */
+  cycle_start: string
+  top_earners: AdminPayoutTopEarner[]
+  /** Mean amount of payouts paid in the period. */
+  avg_payout_minor: AdminPayoutPeriodValue
+  /** Share (0–1) of paid payouts with a scheduled date that were paid by the end of that day. */
+  on_time_rate: AdminPayoutPeriodValue
+  /** Share (0–1) of settled payouts (paid, failed or rejected) that failed or were rejected. */
+  failure_rate: AdminPayoutPeriodValue
+  /** Creator earnings still inside the hold period: now, and 30 days ago. */
+  hold_balance_minor: AdminPayoutPeriodValue
+}
+
 export interface AdminPayoutStats {
   paid_30d_minor: number
   pending_minor: number

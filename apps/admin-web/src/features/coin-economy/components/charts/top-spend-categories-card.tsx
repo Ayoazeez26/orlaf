@@ -27,11 +27,17 @@ export function TopSpendCategoriesCard({
           Top spend categories
         </p>
         <p className="text-muted-foreground text-sm">
-          Share of coins spent this month
+          Share of coins spent in the last 30 days
         </p>
       </CardHeader>
       <CardContent>
-        <ProgressRows rows={rows} />
+        {rows.length > 0 ? (
+          <ProgressRows rows={rows} />
+        ) : (
+          <p className="text-muted-foreground text-sm">
+            No coins spent in the last 30 days.
+          </p>
+        )}
       </CardContent>
     </Card>
   )

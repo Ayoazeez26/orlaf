@@ -3,12 +3,12 @@ import type {
   AdminSubscriptionStats,
 } from "@sable/contracts"
 import { CreditCard, RefreshCw, TrendingUp, Users } from "lucide-react"
+import type { PeriodMetric } from "@/features/analytics/lib/period-change"
 import type {
   MrrTrendPoint,
   PlanMixItem,
   PlanTier,
   PurchaseRecord,
-  SubscriptionAnalyticsMetric,
   SubscriptionPlan,
   SubscriptionSummaryStat,
 } from "../types"
@@ -27,7 +27,9 @@ export function mapSubscriptionSummary(
 
 export function mapMrrTrend(stats: AdminSubscriptionStats): {
   data: MrrTrendPoint[]
-  changePercent: number
+  changePercent: number | null
+  /** First day with recorded history, e.g. "4 Dec 2026"; null if none yet. */
+  historySince: string | null
 } {
   return {
     data: stats.mrr_trend.map((point) => ({
@@ -35,6 +37,12 @@ export function mapMrrTrend(stats: AdminSubscriptionStats): {
       amount: point.amount_ngn,
     })),
     changePercent: stats.mrr_change_percent,
+    historySince: stats.history_since
+      ? new Date(`${stats.history_since}T00:00:00Z`).toLocaleDateString(
+          "en-GB",
+          { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }
+        )
+      : null,
   }
 }
 
@@ -48,12 +56,16 @@ export function mapPlanMix(stats: AdminSubscriptionStats): PlanMixItem[] {
 
 export function mapAnalyticsMetrics(
   stats: AdminSubscriptionStats
-): SubscriptionAnalyticsMetric[] {
+): PeriodMetric[] {
   return stats.metrics.map((metric) => ({
     label: metric.label,
     value: metric.value,
-    changePercent: metric.change_percent,
+    change:
+      metric.change_percent == null
+        ? null
+        : { value: metric.change_percent, unit: "percent" },
     increaseIsGood: metric.increase_is_good,
+    caption: metric.caption,
   }))
 }
 

@@ -27,10 +27,18 @@ export function PayoutsTopEarnersCard({
         <p className="font-semibold text-foreground text-lg tracking-tight">
           Top earners
         </p>
-        <p className="text-muted-foreground text-sm">Current cycle</p>
+        <p className="text-muted-foreground text-sm">
+          Gift and unlock earnings this month
+        </p>
       </CardHeader>
       <CardContent>
-        <ProgressRows rows={rows} />
+        {rows.length > 0 ? (
+          <ProgressRows rows={rows} />
+        ) : (
+          <p className="text-muted-foreground text-sm">
+            No creator earnings yet this cycle.
+          </p>
+        )}
       </CardContent>
     </Card>
   )

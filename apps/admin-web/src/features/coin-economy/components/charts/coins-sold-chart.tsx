@@ -1,4 +1,5 @@
-import { ArrowUpRight } from "lucide-react"
+import { cn } from "@workspace/ui/lib/utils"
+import { ArrowDownRight, ArrowUpRight } from "lucide-react"
 import {
   Bar,
   BarChart,
@@ -17,25 +18,45 @@ import {
   ANALYTICS_SERIES_COLORS,
   ANALYTICS_TOOLTIP_CONTENT_STYLE,
 } from "@/features/analytics/constants"
-import { COINS_SOLD_CHANGE_PERCENT } from "../../constants"
+import { formatCountAxis } from "@/features/analytics/lib/period-change"
 import type { CoinsSoldPoint } from "../../types"
 
 interface CoinsSoldChartProps {
   data: CoinsSoldPoint[]
+  /** Coins sold in the last 30 days vs the 30 before; null hides the badge. */
+  changePercent: number | null
   className?: string
 }
 
-export function CoinsSoldChart({ data, className }: CoinsSoldChartProps) {
+export function CoinsSoldChart({
+  data,
+  changePercent,
+  className,
+}: CoinsSoldChartProps) {
+  const up = (changePercent ?? 0) >= 0
+  const TrendIcon = up ? ArrowUpRight : ArrowDownRight
+
   return (
     <ChartCard
       title="Coins sold"
-      subtitle="Last 6 months, in millions"
+      subtitle="Coins bought per month, last 6 months"
       className={className}
       action={
-        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 font-medium text-emerald-600 text-xs">
-          <ArrowUpRight className="size-3.5" aria-hidden />+
-          {COINS_SOLD_CHANGE_PERCENT.toFixed(1)}%
-        </span>
+        changePercent == null ? null : (
+          <span
+            className={cn(
+              "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-medium text-xs",
+              up
+                ? "bg-emerald-500/10 text-emerald-600"
+                : "bg-red-500/10 text-red-600"
+            )}
+            title="Coins sold in the last 30 days vs the 30 days before"
+          >
+            <TrendIcon className="size-3.5" aria-hidden />
+            {up ? "+" : ""}
+            {changePercent.toFixed(1)}% vs prior 30d
+          </span>
+        )
       }
     >
       <div className="h-[280px]">
@@ -57,10 +78,14 @@ export function CoinsSoldChart({ data, className }: CoinsSoldChartProps) {
               axisLine={ANALYTICS_CHART_AXIS_LINE}
               tickLine={ANALYTICS_CHART_AXIS_LINE}
               tick={{ ...ANALYTICS_CHART_TICK, fontSize: 11 }}
+              tickFormatter={formatCountAxis}
+              allowDecimals={false}
             />
             <Tooltip
               contentStyle={ANALYTICS_TOOLTIP_CONTENT_STYLE}
-              formatter={(value) => `${Number(value ?? 0).toFixed(1)}M`}
+              formatter={(value) =>
+                `${Number(value ?? 0).toLocaleString("en-US")} coins`
+              }
             />
             <Bar
               dataKey="amount"

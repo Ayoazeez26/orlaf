@@ -65,8 +65,21 @@ export interface AdminEconomySpendCategory {
 }
 
 export interface AdminEconomyCoinsSoldPoint {
+  /** Short month label, e.g. "Dec". */
   month: string
+  /** Calendar month in Africa/Lagos time, "YYYY-MM". */
+  month_key: string
   coins: number
+}
+
+/** Coin activity over one 30-day window. */
+export interface AdminEconomyPeriod {
+  coins_sold: number
+  coins_spent: number
+  purchases: number
+  refunds: number
+  /** Distinct accounts that bought coins. */
+  buyers: number
 }
 
 export interface AdminEconomyStats {
@@ -77,6 +90,11 @@ export interface AdminEconomyStats {
   purchases_30d: number
   unlocks_30d: number
   refunds_30d: number
+  /** Distinct accounts that bought coins in the last 30 days. */
+  buyers_30d: number
+  /** The same figures for the 30 days before the last 30. */
+  previous_30d: AdminEconomyPeriod
+  /** Current month and the 5 before, oldest first, zero-filled. */
   coins_sold_by_month: AdminEconomyCoinsSoldPoint[]
   spend_categories: AdminEconomySpendCategory[]
 }

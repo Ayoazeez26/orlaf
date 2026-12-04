@@ -25,6 +25,4 @@ export const PURCHASE_STATUS_BADGE_CLASS: Record<PurchaseStatus, string> = {
   failed: "bg-red-500/10 text-red-600",
 }
 
-export const COINS_SOLD_CHANGE_PERCENT = 8.5
-
 export const PURCHASE_PAGE_SIZE = 20

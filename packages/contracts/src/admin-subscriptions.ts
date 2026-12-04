@@ -50,9 +50,16 @@ export interface AdminSubscriptionSummaryStat {
 }
 
 export interface AdminSubscriptionMrrPoint {
+  /** Short month label, e.g. "Dec". */
   month: string
-  amount_ngn: number
-  active_count: number
+  /** Calendar month in Africa/Lagos time, "YYYY-MM". */
+  month_key: string
+  /**
+   * Estimated MRR at the end of the month (live for the current month). Null
+   * for months before daily snapshots began.
+   */
+  amount_ngn: number | null
+  active_count: number | null
 }
 
 export interface AdminSubscriptionPlanMixItem {
@@ -61,20 +68,39 @@ export interface AdminSubscriptionPlanMixItem {
   percent: number
 }
 
+export type AdminSubscriptionMetricKey =
+  | "new_30d"
+  | "ended_30d"
+  | "arpu"
+  | "ltv"
+
 export interface AdminSubscriptionAnalyticsMetric {
+  key: AdminSubscriptionMetricKey
   label: string
+  /** Formatted current value; "—" when it can't be measured yet. */
   value: string
-  raw_value: number
-  change_percent: number
+  raw_value: number | null
+  /** The same figure for the previous 30 days; null when not tracked then. */
+  previous_value: number | null
+  /** Null when there's no previous value to compare with. */
+  change_percent: number | null
   increase_is_good: boolean
+  /** What the figure covers. */
+  caption: string
 }
 
 export interface AdminSubscriptionStats {
   summary: AdminSubscriptionSummaryStat[]
+  /** Current month and the 5 before, oldest first. */
   mrr_trend: AdminSubscriptionMrrPoint[]
-  mrr_change_percent: number
+  /** Live MRR vs 30 days ago; null without a snapshot from then. */
+  mrr_change_percent: number | null
   plan_mix: AdminSubscriptionPlanMixItem[]
   metrics: AdminSubscriptionAnalyticsMetric[]
+  /** First day ("YYYY-MM-DD", Lagos) with a subscription snapshot. */
+  history_since: string | null
+  /** When subscription events started being recorded (ISO). */
+  events_since: string | null
 }
 
 export interface AdminSubscriptionPurchase {
