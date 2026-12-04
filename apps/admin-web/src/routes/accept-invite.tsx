@@ -165,6 +165,10 @@ function AcceptInviteForm({
     formState: { errors },
   } = useForm<AcceptInviteFormValues>({
     resolver: zodResolver(acceptInviteSchema),
+    defaultValues: {
+      firstName: invite.firstName ?? "",
+      lastName: invite.lastName ?? "",
+    },
   })
 
   const passwordValue = watch("password")

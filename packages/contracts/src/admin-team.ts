@@ -39,6 +39,9 @@ export interface UpdateAdminTeamMemberRequest {
 /** Result of opening an admin invite link (public, by token). */
 export interface AdminInviteDetails {
   email: string
+  /** Name the inviter entered, used to prefill the accept form. */
+  firstName: string | null
+  lastName: string | null
   role: AdminRole
   /** `valid` means the invite can be accepted now. */
   status: "valid" | "expired" | "revoked" | "accepted"
