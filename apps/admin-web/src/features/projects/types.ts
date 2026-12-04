@@ -1,4 +1,4 @@
-export type ProjectPublishStatus = "published" | "draft"
+export type ProjectPublishStatus = "published" | "scheduled" | "draft"
 
 export type ProjectReviewStatus = "approved" | "pending" | "rejected"
 
@@ -13,6 +13,8 @@ export interface Project {
   views: number | null
   publishStatus: ProjectPublishStatus
   reviewStatus: ProjectReviewStatus
+  /** Creator-picked go-live time (ISO), if any. */
+  scheduledPublishAt: string | null
   /** Vertical 9:16 film poster URL from the creator upload. */
   posterUrl: string | null
 }

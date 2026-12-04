@@ -22,6 +22,8 @@ function mapSeriesStatus(status: SeriesStatus): CreatorProjectStatus {
       return "published"
     case "in_review":
       return "in-review"
+    case "scheduled":
+      return "scheduled"
     case "draft":
     case "rejected":
     case "archived":

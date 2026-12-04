@@ -6,7 +6,7 @@ import type { SeriesStatus, SeriesType } from "./studio.js"
 
 export type AdminSeriesReviewStatus = "approved" | "pending" | "rejected"
 
-export type AdminSeriesPublishStatus = "published" | "draft"
+export type AdminSeriesPublishStatus = "published" | "scheduled" | "draft"
 
 export type AdminSeriesListFilter = "all" | "pending-review" | "rejected"
 
@@ -32,6 +32,8 @@ export interface AdminSeriesListItem {
   status: SeriesStatus
   reviewStatus: AdminSeriesReviewStatus
   publishStatus: AdminSeriesPublishStatus
+  /** Go-live time the creator picked (ISO), if any. */
+  scheduledPublishAt: string | null
   posterUrl: string | null
   createdAt: string
   updatedAt: string

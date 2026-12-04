@@ -9,6 +9,8 @@ export type SeriesType = "short_series" | "short_film"
 export type SeriesStatus =
   | "draft"
   | "in_review"
+  /** Cleared review; goes live at `scheduledPublishAt`. */
+  | "scheduled"
   | "published"
   | "rejected"
   | "archived"
@@ -75,6 +77,19 @@ export interface UpdateSeriesRequest {
   crew?: CrewMember[]
   aiVerticalConversion?: boolean
   autoCaptions?: boolean
+}
+
+export interface PublishSeriesRequest {
+  /**
+   * ISO go-live time, at least 5 minutes and at most 12 months ahead. Omit or
+   * null to publish as soon as the series clears review.
+   */
+  scheduledPublishAt?: string | null
+}
+
+export interface RescheduleSeriesRequest {
+  /** New ISO go-live time, at least 5 minutes and at most 12 months ahead. */
+  scheduledPublishAt: string
 }
 
 export interface CreateEpisodeRequest {
@@ -194,6 +209,8 @@ export interface StudioSeries {
   trailerVideoHostingId: string | null
   /** Set while a submission waits for episodes to finish processing. */
   submitRequestedAt: string | null
+  /** Creator-picked go-live time (ISO). Null = as soon as it clears review. */
+  scheduledPublishAt: string | null
   isPublic: boolean
   listedInSearch: boolean
   commentsEnabled: boolean

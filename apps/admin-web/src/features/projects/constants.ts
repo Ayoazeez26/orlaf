@@ -16,11 +16,13 @@ export const PROJECT_FILTERS: { key: ProjectFilter; label: string }[] = [
 export const PUBLISH_STATUS_BADGE_CLASS: Record<ProjectPublishStatus, string> =
   {
     published: "bg-primary/10 text-primary",
+    scheduled: "bg-sky-500/10 text-sky-600",
     draft: "bg-muted text-muted-foreground",
   }
 
 export const PUBLISH_STATUS_LABEL: Record<ProjectPublishStatus, string> = {
   published: "published",
+  scheduled: "scheduled",
   draft: "draft",
 }
 

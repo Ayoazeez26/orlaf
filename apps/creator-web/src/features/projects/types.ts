@@ -63,6 +63,10 @@ export interface ProjectSummary {
   language?: string
   views?: string
   iconVariant: ProjectIconVariant
+  /** Creator-picked go-live time (ISO), if any. */
+  scheduledPublishAt: string | null
+  /** A scheduled release that hasn't gone live yet, so it can be moved or called off. */
+  scheduleEditable: boolean
 }
 
 export type ProjectSortOption = "newest" | "title-asc"

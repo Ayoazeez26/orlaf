@@ -26,6 +26,7 @@ export function mapListItemToProject(item: AdminSeriesListItem): Project {
     views: item.views,
     publishStatus: item.publishStatus,
     reviewStatus: item.reviewStatus,
+    scheduledPublishAt: item.scheduledPublishAt,
     posterUrl: item.posterUrl,
   }
 }

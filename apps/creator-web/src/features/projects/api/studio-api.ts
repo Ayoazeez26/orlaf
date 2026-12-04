@@ -6,7 +6,9 @@ import type {
   EpisodeStatus,
   ImageUploadUrlResponse,
   PublicGenre,
+  PublishSeriesRequest,
   ReorderEpisodesRequest,
+  RescheduleSeriesRequest,
   StudioEpisode,
   StudioSeries,
   TrailerStatusResponse,
@@ -49,9 +51,33 @@ export async function updateSeries(
   })
 }
 
-export async function publishSeries(seriesId: string): Promise<StudioSeries> {
+export async function publishSeries(
+  seriesId: string,
+  body: PublishSeriesRequest = {}
+): Promise<StudioSeries> {
   return apiRequest<StudioSeries>(studioPath(`/series/${seriesId}/publish`), {
     method: "POST",
+    body: JSON.stringify(body),
+  })
+}
+
+/** Moves the go-live time of a release that hasn't gone live yet. */
+export async function rescheduleSeries(
+  seriesId: string,
+  body: RescheduleSeriesRequest
+): Promise<StudioSeries> {
+  return apiRequest<StudioSeries>(studioPath(`/series/${seriesId}/schedule`), {
+    method: "PATCH",
+    body: JSON.stringify(body),
+  })
+}
+
+/** Calls off a scheduled release; the series goes back to draft. */
+export async function cancelSeriesSchedule(
+  seriesId: string
+): Promise<StudioSeries> {
+  return apiRequest<StudioSeries>(studioPath(`/series/${seriesId}/schedule`), {
+    method: "DELETE",
   })
 }
 

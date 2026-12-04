@@ -8,6 +8,7 @@ import { Progress } from "@workspace/ui/components/progress"
 import { cn } from "@workspace/ui/lib/utils"
 import {
   Calendar,
+  CalendarClock,
   Check,
   Circle,
   Clapperboard,
@@ -17,7 +18,7 @@ import {
   Users,
   X,
 } from "lucide-react"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { FROSTED_CARD_SURFACE_CLASS } from "../../constants/frosted-card"
 import { projectKeys } from "../../data/query-keys"
 import { useMediaUploadPipeline } from "../../hooks/use-media-upload-pipeline"
@@ -25,6 +26,14 @@ import { useSaveUploadDraft } from "../../hooks/use-save-upload-draft"
 import { formatCoinAccessLabel } from "../../lib/coin-price"
 import { getSubmitBlocker } from "../../lib/episode-step-ready"
 import { formatUploadGenres } from "../../lib/format-upload-genres"
+import {
+  formatGoLive,
+  goLiveInputBounds,
+  localTimeZoneName,
+  openPicker,
+  parseLocalDateTime,
+  validateGoLive,
+} from "../../lib/go-live"
 import type { UploadEpisodeDraft, UploadWizardState } from "../../types"
 import { useUploadWizard } from "../../upload/upload-wizard-context"
 import { UploadReviewStepNav } from "./upload-step-nav"
@@ -43,6 +52,11 @@ export function UploadReviewStep({ onBack }: UploadReviewStepProps) {
   const { publish, isPublishing, progress } = useMediaUploadPipeline()
   const [scheduleMode, setScheduleMode] = useState<ScheduleMode>("immediate")
   const [goLiveAt, setGoLiveAt] = useState("")
+  const [goLiveTouched, setGoLiveTouched] = useState(false)
+  const goLiveInputRef = useRef<HTMLInputElement>(null)
+  const isScheduling = scheduleMode === "later"
+  const goLiveDate = parseLocalDateTime(goLiveAt)
+  const goLiveError = isScheduling ? validateGoLive(goLiveDate) : null
 
   const displayTitle = state.title.trim() || "Untitled"
   const seriesTitle = state.title.trim() || "—"
@@ -91,8 +105,18 @@ export function UploadReviewStep({ onBack }: UploadReviewStepProps) {
     state.seriesId != null && checklistComplete && submitBlocker == null
 
   async function handleSubmit() {
+    if (isScheduling) {
+      setGoLiveTouched(true)
+      // Re-check against the clock now: the page may have sat open a while.
+      if (validateGoLive(goLiveDate) != null) {
+        goLiveInputRef.current?.focus()
+        return
+      }
+    }
     try {
-      await publish(state)
+      await publish(state, {
+        scheduledPublishAt: isScheduling ? goLiveDate : null,
+      })
       queryClient.invalidateQueries({ queryKey: projectKeys.list() })
       dispatch({ type: "RESET" })
       navigate({ to: "/dashboard/projects" })
@@ -167,23 +191,46 @@ export function UploadReviewStep({ onBack }: UploadReviewStepProps) {
               />
             </div>
 
-            {scheduleMode === "later" ? (
+            {isScheduling ? (
               <div className="space-y-2">
                 <Label htmlFor="go-live-datetime">Go-live date & time</Label>
                 <div className="relative">
                   <Input
+                    ref={goLiveInputRef}
                     id="go-live-datetime"
-                    type="text"
+                    type="datetime-local"
                     value={goLiveAt}
+                    {...goLiveInputBounds()}
                     onChange={(e) => setGoLiveAt(e.target.value)}
-                    placeholder="mm/dd/yyyy, --:-- --"
-                    className="h-[52px] rounded-2xl bg-input-bg pr-11 text-base dark:bg-input-bg"
+                    onBlur={() => setGoLiveTouched(true)}
+                    onClick={() => openPicker(goLiveInputRef.current)}
+                    aria-invalid={goLiveTouched && goLiveError != null}
+                    aria-describedby="go-live-hint"
+                    className="h-[52px] rounded-2xl bg-input-bg pr-11 text-base dark:bg-input-bg dark:[color-scheme:dark] [&::-webkit-calendar-picker-indicator]:hidden"
                   />
-                  <Calendar
-                    className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-foreground"
-                    aria-hidden
-                  />
+                  <button
+                    type="button"
+                    onClick={() => openPicker(goLiveInputRef.current)}
+                    className="absolute top-1/2 right-3 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-foreground hover:bg-muted"
+                    aria-label="Open date picker"
+                  >
+                    <Calendar className="size-4" aria-hidden />
+                  </button>
                 </div>
+                <p
+                  id="go-live-hint"
+                  className={cn(
+                    "text-xs",
+                    goLiveTouched && goLiveError
+                      ? "text-destructive"
+                      : "text-muted-foreground"
+                  )}
+                  role={goLiveTouched && goLiveError ? "alert" : undefined}
+                >
+                  {goLiveTouched && goLiveError
+                    ? goLiveError
+                    : `Your local time (${localTimeZoneName()}). If review finishes after this time, it goes live as soon as it's approved.`}
+                </p>
               </div>
             ) : null}
           </div>
@@ -259,8 +306,18 @@ export function UploadReviewStep({ onBack }: UploadReviewStepProps) {
                 onClick={() => void handleSubmit()}
                 disabled={isPublishing || !canSubmit}
               >
-                <Rocket className="size-4" aria-hidden />
-                {isPublishing ? "Submitting…" : "Submit for review"}
+                {isScheduling ? (
+                  <CalendarClock className="size-4" aria-hidden />
+                ) : (
+                  <Rocket className="size-4" aria-hidden />
+                )}
+                {isScheduling
+                  ? isPublishing
+                    ? "Scheduling…"
+                    : "Schedule"
+                  : isPublishing
+                    ? "Submitting…"
+                    : "Submit for review"}
               </Button>
               <Button
                 variant="outline"
@@ -291,7 +348,11 @@ export function UploadReviewStep({ onBack }: UploadReviewStepProps) {
               <SummaryRow
                 label="Go-live"
                 value={
-                  scheduleMode === "immediate" ? "After review" : "Scheduled"
+                  !isScheduling
+                    ? "After review"
+                    : goLiveDate
+                      ? formatGoLive(goLiveDate)
+                      : "Pick a time"
                 }
               />
             </dl>

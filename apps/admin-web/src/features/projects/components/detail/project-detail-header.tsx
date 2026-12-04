@@ -152,7 +152,8 @@ export function ProjectDetailHeader({
               </>
             ) : (
               <>
-                {project.publishStatus === "published" ? (
+                {project.publishStatus === "published" ||
+                project.publishStatus === "scheduled" ? (
                   <Button
                     type="button"
                     variant="outline"

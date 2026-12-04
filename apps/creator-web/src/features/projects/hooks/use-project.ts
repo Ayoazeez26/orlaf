@@ -7,7 +7,12 @@ import {
   type ProjectSettingsPatch,
   updateProjectSettings,
 } from "../api/projects-api"
-import { archiveEpisode, reorderEpisodes } from "../api/studio-api"
+import {
+  archiveEpisode,
+  cancelSeriesSchedule,
+  reorderEpisodes,
+  rescheduleSeries,
+} from "../api/studio-api"
 import { projectKeys } from "../data/query-keys"
 import type { ProjectDetail } from "../types"
 
@@ -40,6 +45,33 @@ export function useArchiveProject(projectId: string) {
       queryClient.invalidateQueries({ queryKey: projectKeys.list() })
       queryClient.removeQueries({ queryKey: projectKeys.detail(projectId) })
       queryClient.invalidateQueries({ queryKey: archiveKeys.all })
+    },
+  })
+}
+
+export function useRescheduleProject(projectId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (scheduledPublishAt: Date) =>
+      rescheduleSeries(projectId, {
+        scheduledPublishAt: scheduledPublishAt.toISOString(),
+      }),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: projectKeys.detail(projectId) })
+      queryClient.invalidateQueries({ queryKey: projectKeys.list() })
+    },
+  })
+}
+
+export function useCancelProjectSchedule(projectId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => cancelSeriesSchedule(projectId),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: projectKeys.detail(projectId) })
+      queryClient.invalidateQueries({ queryKey: projectKeys.list() })
     },
   })
 }

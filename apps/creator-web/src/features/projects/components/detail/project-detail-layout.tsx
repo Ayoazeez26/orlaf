@@ -3,6 +3,7 @@ import { ProjectDetailSkeleton } from "@/features/dashboard/components/home/dash
 import { useProject } from "../../hooks/use-project"
 import { BackToProjectsLink } from "../shared/back-to-projects-link"
 import { ProjectHeroCard } from "./project-hero-card"
+import { ProjectScheduleBanner } from "./project-schedule-banner"
 import { ProjectTabNav } from "./project-tab-nav"
 
 export function ProjectDetailLayout() {
@@ -33,6 +34,7 @@ export function ProjectDetailLayout() {
     <div className="space-y-6 p-4 sm:p-6 lg:p-8">
       <BackToProjectsLink />
       <ProjectHeroCard project={project} />
+      <ProjectScheduleBanner project={project} />
       <ProjectTabNav
         projectId={project.id}
         isFilm={project.type === "Short film"}

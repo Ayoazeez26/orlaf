@@ -28,6 +28,7 @@ const EMPTY_PROJECT_ANALYTICS: ProjectAnalytics = {
 const STATUS_MAP: Record<StudioSeries["status"], ProjectSummary["status"]> = {
   draft: "draft",
   in_review: "in_review",
+  scheduled: "scheduled",
   published: "published",
   rejected: "rejected",
   archived: "draft",
@@ -90,7 +91,19 @@ function mapSeriesToSummary(
     genre: series.genres[0],
     language: series.language,
     iconVariant: ICON_VARIANT_BY_STATUS[status],
+    scheduledPublishAt: series.scheduledPublishAt,
+    scheduleEditable: isScheduleEditable(series),
   }
+}
+
+/** Mirrors the API rule for PATCH/DELETE `/series/:id/schedule`. */
+function isScheduleEditable(series: StudioSeries): boolean {
+  if (!series.scheduledPublishAt) return false
+  return (
+    series.status === "scheduled" ||
+    series.status === "in_review" ||
+    (series.status === "draft" && series.submitRequestedAt != null)
+  )
 }
 
 function mapEpisode(episode: StudioEpisode, index: number) {
