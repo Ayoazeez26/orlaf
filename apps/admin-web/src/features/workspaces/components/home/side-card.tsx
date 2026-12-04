@@ -17,16 +17,23 @@ export function SideCard({ card }: SideCardProps) {
         <PanelHeader
           title={card.title}
           actionLabel={card.kind === "items" ? card.actionLabel : undefined}
+          actionTo={card.kind === "items" ? card.actionTo : undefined}
         />
 
         {card.kind === "progress" ? <ProgressRows rows={card.rows} /> : null}
 
         {card.kind === "items" ? (
-          <ul className="flex flex-col gap-3">
-            {card.items.map((item) => (
-              <PanelItemRow key={item.id} item={item} />
-            ))}
-          </ul>
+          card.items.length > 0 ? (
+            <ul className="flex flex-col gap-3">
+              {card.items.map((item) => (
+                <PanelItemRow key={item.id} item={item} />
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted-foreground text-sm">
+              {card.emptyLabel ?? "Nothing here yet."}
+            </p>
+          )
         ) : null}
 
         {card.kind === "stats" ? (

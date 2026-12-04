@@ -1,6 +1,5 @@
 import {
   Banknote,
-  Coins,
   CreditCard,
   FolderKanban,
   Home,
@@ -48,68 +47,4 @@ export const FINANCE_ADMIN: WorkspaceConfig = {
     },
     { label: "Operations", items: OPERATIONS_ITEMS },
   ],
-  home: {
-    metrics: [
-      { label: "MRR", value: "₦42.8M", icon: Wallet },
-      { label: "Active Subscribers", value: "18,420", icon: Users },
-      { label: "Coins in Circulation", value: "6.2M", icon: Coins },
-      { label: "Pending Payouts", value: "₦12.4M", icon: Banknote },
-    ],
-    primary: {
-      title: "Payout Cycle",
-      actionLabel: "View cycle",
-      progress: [
-        { label: "Approved", value: "68", percent: 85, tone: "positive" },
-        { label: "In review", value: "22", percent: 32, tone: "warning" },
-        { label: "Held", value: "4", percent: 10, tone: "danger" },
-      ],
-      items: [
-        {
-          id: "payouts-awaiting-approval",
-          title: "14 payouts awaiting approval",
-          subtitle: "Cycle closes in 2 days",
-          icon: Banknote,
-          tone: "positive",
-        },
-        {
-          id: "failed-subscriptions",
-          title: "3 failed subscriptions",
-          subtitle: "Retry in next dunning step",
-          icon: CreditCard,
-          tone: "danger",
-        },
-      ],
-    },
-    side: [
-      {
-        kind: "items",
-        title: "Coin economy",
-        items: [
-          {
-            id: "bundle-500-coins",
-            title: "Bundle: 500 coins",
-            subtitle: "Top seller · 1,240 sold this week",
-            icon: Coins,
-            tone: "warning",
-          },
-          {
-            id: "tip-earn-rate",
-            title: "Tip earn rate",
-            subtitle: "Creator share at 70%",
-            icon: Coins,
-            tone: "warning",
-          },
-        ],
-      },
-      {
-        kind: "stats",
-        title: "This month",
-        rows: [
-          { label: "Net revenue", value: "₦38.1M" },
-          { label: "Platform fees", value: "₦5.7M" },
-          { label: "Refunds", value: "₦240k" },
-        ],
-      },
-    ],
-  },
 }

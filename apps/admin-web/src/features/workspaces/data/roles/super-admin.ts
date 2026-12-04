@@ -1,15 +1,9 @@
 import {
-  AlertTriangle,
   Banknote,
   Bell,
-  CheckCircle2,
-  Clock,
   CreditCard,
   Crown,
-  Eye,
-  FileText,
   FolderKanban,
-  FolderOpen,
   Home,
   LifeBuoy,
   Link,
@@ -20,7 +14,6 @@ import {
   ShieldCheck,
   Sparkles,
   Split,
-  TrendingUp,
   UserPlus,
   Users,
 } from "lucide-react"
@@ -74,94 +67,4 @@ export const SUPER_ADMIN: WorkspaceConfig = {
       ],
     },
   ],
-  home: {
-    metrics: [
-      { label: "Total Users", value: "2,487", icon: Users },
-      { label: "Total Content", value: "1,204", icon: TrendingUp },
-      { label: "Platform Views", value: "88.2M", icon: Eye },
-      { label: "Active Creators", value: "342", icon: FolderOpen },
-    ],
-    primary: {
-      title: "Recent Activity",
-      actionLabel: "View All",
-      items: [
-        {
-          id: "creator-signed-up",
-          title: "New creator signed up",
-          subtitle: "Sarah Chen",
-          icon: UserPlus,
-          tone: "primary",
-          trailing: "2m ago",
-        },
-        {
-          id: "content-flagged",
-          title: "Content flagged for review",
-          subtitle: "Episode: Dark Arts",
-          icon: AlertTriangle,
-          tone: "warning",
-          trailing: "15m ago",
-        },
-        {
-          id: "series-approved",
-          title: "Series approved",
-          subtitle: "The Next Chapter",
-          icon: CheckCircle2,
-          tone: "positive",
-          trailing: "1h ago",
-        },
-        {
-          id: "creator-verified",
-          title: "Creator verified",
-          subtitle: "Mark Johnson",
-          icon: ShieldCheck,
-          tone: "primary",
-          trailing: "2h ago",
-        },
-        {
-          id: "series-submitted",
-          title: "New series submitted",
-          subtitle: "Urban Tales",
-          icon: FileText,
-          tone: "warning",
-          trailing: "3h ago",
-        },
-      ],
-    },
-    side: [
-      {
-        kind: "progress",
-        title: "Content Status",
-        rows: [
-          { label: "Published", value: "892", percent: 90, tone: "positive" },
-          {
-            label: "Pending Review",
-            value: "47",
-            percent: 16,
-            tone: "warning",
-          },
-          { label: "Flagged", value: "12", percent: 6, tone: "danger" },
-        ],
-      },
-      {
-        kind: "items",
-        title: "Quick Actions",
-        items: [
-          {
-            id: "pending-approvals",
-            title: "Pending Approvals",
-            subtitle: "12 awaiting",
-            icon: Clock,
-            tone: "primary",
-          },
-          {
-            id: "flagged-content",
-            title: "Flagged Content",
-            subtitle: "5 to review",
-            icon: AlertTriangle,
-            tone: "danger",
-          },
-        ],
-      },
-    ],
-  },
 }
