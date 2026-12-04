@@ -41,13 +41,14 @@ export function ProjectCard({ project }: ProjectCardProps) {
   const deleteProject = useDeleteProject(project.id)
 
   return (
-    <article className="group flex w-full flex-col rounded-[20px] border border-[#E2E4EB] bg-[#F9FAFE] p-3">
+    <article className="group flex w-full flex-col rounded-[20px] border border-[#E2E4EB] bg-[#F9FAFE] p-3 dark:border-border dark:bg-card">
       <Link
         {...projectDetailPath(project.id)}
         className="relative block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ProjectListThumbnail
           variant={project.iconVariant}
+          projectType={project.type}
           className="aspect-[3/4] h-auto w-full rounded-2xl"
           iconClassName="size-8"
         />

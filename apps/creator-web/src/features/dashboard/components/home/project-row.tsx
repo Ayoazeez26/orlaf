@@ -56,7 +56,10 @@ export function ProjectRow({ project }: ProjectRowProps) {
         {...projectDetailPath(project.id)}
         className="flex min-w-0 flex-1 items-center gap-4 transition-opacity hover:opacity-80"
       >
-        <ProjectListThumbnail variant={project.iconVariant} />
+        <ProjectListThumbnail
+          variant={project.iconVariant}
+          projectType={project.type}
+        />
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold text-foreground text-sm">
             {project.title}

@@ -1,37 +1,30 @@
 import { cn } from "@workspace/ui/lib/utils"
-import { Clapperboard, Film, type LucideIcon } from "lucide-react"
+import { Clapperboard, Film } from "lucide-react"
 import type { ProjectIconVariant } from "../../types"
 
-const PROJECT_ICON_STYLES: Record<
-  ProjectIconVariant,
-  { color: string; icon: LucideIcon }
-> = {
-  purple: {
-    color: "var(--primary)",
-    icon: Clapperboard,
-  },
-  pink: {
-    color: "#EC4899",
-    icon: Film,
-  },
-  blue: {
-    color: "#0EA5E9",
-    icon: Clapperboard,
-  },
+const PROJECT_ICON_COLORS: Record<ProjectIconVariant, string> = {
+  purple: "var(--primary)",
+  pink: "#EC4899",
+  blue: "#0EA5E9",
 }
 
 interface ProjectListThumbnailProps {
   variant: ProjectIconVariant
+  /** Project type label, e.g. "Short film" or "Short series". */
+  projectType: string
   className?: string
   iconClassName?: string
 }
 
 export function ProjectListThumbnail({
   variant,
+  projectType,
   className,
   iconClassName,
 }: ProjectListThumbnailProps) {
-  const { color, icon: Icon } = PROJECT_ICON_STYLES[variant]
+  const color = PROJECT_ICON_COLORS[variant]
+  // Clapperboard for series, film strip for movies.
+  const Icon = projectType === "Short film" ? Film : Clapperboard
 
   return (
     <div

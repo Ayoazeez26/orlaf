@@ -17,6 +17,7 @@ export function ProjectHeroCard({ project }: ProjectHeroCardProps) {
     <div className={cn(FROSTED_CARD_CLASS, "flex items-center gap-4")}>
       <ProjectListThumbnail
         variant={project.iconVariant}
+        projectType={project.type}
         className="h-24 w-16 rounded-2xl"
         iconClassName="size-6"
       />
