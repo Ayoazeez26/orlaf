@@ -13,7 +13,6 @@ export const MOCK_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
         price: "$0",
         interval: "forever",
         sublabel: "Ad-supported · SD streaming",
-        isSelected: true,
       },
     ],
     includedFeatureIds: [],
@@ -48,7 +47,6 @@ export const MOCK_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
         sublabel: "Billed as $25.88/year",
         saveBadge: "Save 40%",
         isBestValue: true,
-        isSelected: true,
       },
     ],
     includedFeatureIds: [

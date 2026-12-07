@@ -13,6 +13,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react"
+import type { WorkspaceRoleId } from "@/features/workspaces/types"
 
 export type SettingsTabId =
   | "general"
@@ -48,6 +49,28 @@ export const SETTINGS_TABS: SettingsTabDef[] = [
   { id: "security", label: "Security", icon: Shield },
   { id: "team", label: "Team", icon: Users },
 ]
+
+/**
+ * Settings tabs each workspace can open. A tab is listed only when that role
+ * can load its data; the backend refuses the rest with 403.
+ */
+const SETTINGS_TAB_IDS_BY_ROLE: Record<
+  WorkspaceRoleId,
+  SettingsTabId[] | "all"
+> = {
+  "super-admin": "all",
+  "content-admin": ["help-articles"],
+  "support-admin": ["help-articles"],
+  "finance-admin": ["coin-economy", "payouts", "subscriptions"],
+  "marketing-admin": ["subscriptions"],
+}
+
+export function settingsTabsForRole(role: WorkspaceRoleId): SettingsTabDef[] {
+  const allowed = SETTINGS_TAB_IDS_BY_ROLE[role] ?? []
+  return allowed === "all"
+    ? SETTINGS_TABS
+    : SETTINGS_TABS.filter((tab) => allowed.includes(tab.id))
+}
 
 export const SIGNUP_MODE_OPTIONS = [
   "Invite only",

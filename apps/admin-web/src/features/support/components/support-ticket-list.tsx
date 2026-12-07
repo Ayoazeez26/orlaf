@@ -69,7 +69,7 @@ export function SupportTicketList({
         </div>
       </div>
 
-      <ul className="flex-1 overflow-y-auto">
+      <ul className="min-h-0 flex-1 overflow-y-auto">
         {tickets.length === 0 ? (
           <li className="p-6 text-center text-muted-foreground text-sm">
             No tickets match your filters.

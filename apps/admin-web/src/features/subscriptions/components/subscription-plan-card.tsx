@@ -2,6 +2,7 @@ import { Card, CardContent } from "@workspace/ui/components/card"
 import { Switch } from "@workspace/ui/components/switch"
 import { cn } from "@workspace/ui/lib/utils"
 import { Check, Crown, Pencil, Trash2, X } from "lucide-react"
+import { useState } from "react"
 import { FROSTED_CARD_SURFACE_CLASS } from "@/features/workspaces/lib/frosted-card"
 import { PLAN_FEATURES } from "../constants"
 import type { PlanTier, SubscriptionPlan } from "../types"
@@ -36,6 +37,8 @@ export function SubscriptionPlanCard({
 }: SubscriptionPlanCardProps) {
   const isPremium = plan.id !== "free"
   const featureColumnLabel = isPremium ? "PRO" : "FREE"
+  // One billing option is selected at a time, starting with the first.
+  const [selectedTierId, setSelectedTierId] = useState(plan.tiers[0]?.id)
 
   return (
     <Card className={cn(FROSTED_CARD_SURFACE_CLASS, "flex flex-col py-6")}>
@@ -75,11 +78,18 @@ export function SubscriptionPlanCard({
           ) : null}
         </div>
 
-        <div className="space-y-3">
+        <fieldset className="space-y-3">
+          <legend className="sr-only">{plan.name} billing options</legend>
           {plan.tiers.map((tier) => (
-            <TierOption key={tier.id} tier={tier} />
+            <TierOption
+              key={tier.id}
+              name={`${plan.id}-tier`}
+              tier={tier}
+              isSelected={tier.id === selectedTierId}
+              onSelect={() => setSelectedTierId(tier.id)}
+            />
           ))}
-        </div>
+        </fieldset>
 
         <div className="mt-auto overflow-hidden rounded-xl border border-border">
           <table className="w-full border-collapse text-sm">
@@ -178,16 +188,34 @@ export function SubscriptionPlanCard({
   )
 }
 
-function TierOption({ tier }: { tier: PlanTier }) {
-  const isSelected = tier.isSelected
-
+function TierOption({
+  name,
+  tier,
+  isSelected,
+  onSelect,
+}: {
+  name: string
+  tier: PlanTier
+  isSelected: boolean
+  onSelect: () => void
+}) {
   return (
-    <div
+    <label
       className={cn(
-        "relative rounded-xl border p-4 transition-colors",
-        isSelected ? "border-primary bg-primary/5" : "border-border"
+        "relative block cursor-pointer rounded-xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+        isSelected
+          ? "border-primary bg-primary/5"
+          : "border-border hover:border-primary/40"
       )}
     >
+      <input
+        type="radio"
+        name={name}
+        value={tier.id}
+        checked={isSelected}
+        onChange={onSelect}
+        className="sr-only"
+      />
       {tier.isBestValue ? (
         <span className="absolute -top-2.5 right-3 rounded-full bg-primary px-2.5 py-0.5 font-medium text-primary-foreground text-xs">
           Best Value
@@ -196,26 +224,28 @@ function TierOption({ tier }: { tier: PlanTier }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="font-medium text-foreground">{tier.label}</p>
+            <span className="block font-medium text-foreground">
+              {tier.label}
+            </span>
             {tier.saveBadge ? (
               <span className="rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary text-xs">
                 {tier.saveBadge}
               </span>
             ) : null}
           </div>
-          <p className="mt-0.5 text-muted-foreground text-xs">
+          <span className="mt-0.5 block text-muted-foreground text-xs">
             {tier.sublabel}
-          </p>
+          </span>
         </div>
         <div className="flex items-center gap-3">
-          <p className="font-semibold text-foreground text-lg tabular-nums">
+          <span className="block font-semibold text-foreground text-lg tabular-nums">
             {tier.price}
             {tier.interval !== "forever" ? (
               <span className="font-normal text-muted-foreground text-sm">
                 {formatInterval(tier.interval)}
               </span>
             ) : null}
-          </p>
+          </span>
           <span
             className={cn(
               "flex size-4 shrink-0 items-center justify-center rounded-full border-2",
@@ -231,6 +261,6 @@ function TierOption({ tier }: { tier: PlanTier }) {
           </span>
         </div>
       </div>
-    </div>
+    </label>
   )
 }

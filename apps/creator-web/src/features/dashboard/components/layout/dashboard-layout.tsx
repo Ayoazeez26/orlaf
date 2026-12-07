@@ -19,7 +19,11 @@ export function DashboardLayout() {
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <DashboardMobileHeader />
         {showPendingBanner ? <PendingApprovalBanner /> : null}
-        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden">
+        {/* relative: absolutely positioned descendants (e.g. sr-only file
+            inputs) must be positioned inside this scroller. Without it they
+            resolve against the page, sit below the viewport and give the
+            document a second, mostly blank scrollbar. */}
+        <main className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden">
           <Outlet />
         </main>
       </div>

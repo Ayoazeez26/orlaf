@@ -18,6 +18,10 @@ import {
 } from "../constants"
 import type { TicketPriorityChoice, TicketTopic } from "../types"
 
+/** Mirrors the backend's CreateSupportTicketDto limits. */
+const SUBJECT_MIN = 3
+const DESCRIPTION_MIN = 8
+
 interface NewTicketFormProps {
   onBack: () => void
   onCreated: (ticketId: string) => void
@@ -33,9 +37,15 @@ export function NewTicketForm({ onBack, onCreated }: NewTicketFormProps) {
   const [files, setFiles] = useState<File[]>([])
   const [isUploading, setIsUploading] = useState(false)
 
+  const busy = createTicket.isPending || isUploading
+  // Topic and priority always have a value; attachments are optional.
+  const subjectTooShort = subject.trim().length < SUBJECT_MIN
+  const descriptionTooShort = description.trim().length < DESCRIPTION_MIN
+  const canSubmit = !busy && !subjectTooShort && !descriptionTooShort
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!subject.trim() || !description.trim()) return
+    if (!canSubmit) return
     setIsUploading(true)
     try {
       const attachments =
@@ -55,8 +65,6 @@ export function NewTicketForm({ onBack, onCreated }: NewTicketFormProps) {
       setIsUploading(false)
     }
   }
-
-  const busy = createTicket.isPending || isUploading
 
   return (
     <div className="space-y-4">
@@ -128,8 +136,15 @@ export function NewTicketForm({ onBack, onCreated }: NewTicketFormProps) {
             value={subject}
             onChange={(event) => setSubject(event.target.value)}
             placeholder="e.g. Payout not received for May"
+            maxLength={200}
+            required
             className={cn("h-10", SUPPORT_FIELD_CLASS)}
           />
+          {subject && subjectTooShort ? (
+            <p className="text-muted-foreground text-xs">
+              Use at least {SUBJECT_MIN} characters.
+            </p>
+          ) : null}
         </div>
 
         <div className="space-y-2">
@@ -139,8 +154,15 @@ export function NewTicketForm({ onBack, onCreated }: NewTicketFormProps) {
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             placeholder="Include dates, transaction IDs, or screenshots if relevant..."
+            maxLength={5000}
+            required
             className={cn("min-h-32", SUPPORT_FIELD_CLASS)}
           />
+          {description && descriptionTooShort ? (
+            <p className="text-muted-foreground text-xs">
+              Use at least {DESCRIPTION_MIN} characters.
+            </p>
+          ) : null}
           <input
             ref={fileRef}
             type="file"
@@ -166,7 +188,7 @@ export function NewTicketForm({ onBack, onCreated }: NewTicketFormProps) {
           ) : null}
         </div>
 
-        <Button type="submit" className="w-full" disabled={busy}>
+        <Button type="submit" className="w-full" disabled={!canSubmit}>
           {busy ? "Submitting…" : "Submit ticket"}
         </Button>
       </form>

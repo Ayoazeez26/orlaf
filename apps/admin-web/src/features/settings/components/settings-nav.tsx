@@ -1,19 +1,20 @@
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { cn } from "@workspace/ui/lib/utils"
 import { FROSTED_CARD_SURFACE_CLASS } from "@/features/workspaces/lib/frosted-card"
-import { SETTINGS_TABS, type SettingsTabId } from "../constants"
+import type { SettingsTabDef, SettingsTabId } from "../constants"
 
 interface SettingsNavProps {
+  tabs: SettingsTabDef[]
   active: SettingsTabId
   onChange: (tab: SettingsTabId) => void
 }
 
-export function SettingsNav({ active, onChange }: SettingsNavProps) {
+export function SettingsNav({ tabs, active, onChange }: SettingsNavProps) {
   return (
     <Card className={cn(FROSTED_CARD_SURFACE_CLASS, "py-3")}>
       <CardContent className="p-0 px-2">
         <nav className="flex flex-col gap-0.5">
-          {SETTINGS_TABS.map((tab) => {
+          {tabs.map((tab) => {
             const Icon = tab.icon
             const isActive = tab.id === active
 

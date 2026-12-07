@@ -82,8 +82,10 @@ export function SupportPage({
       )}
 
       <Card className={cn(FROSTED_CARD_SURFACE_CLASS, "overflow-hidden py-0")}>
-        <div className="grid min-h-[640px] lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
-          <div className="border-border lg:border-r">
+        {/* Fixed height on desktop so the ticket list and the thread scroll
+            inside the panel and the reply box stays in view. */}
+        <div className="grid lg:h-[calc(100dvh-8rem)] lg:min-h-[560px] lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+          <div className="max-h-[420px] min-h-0 border-border border-b lg:max-h-none lg:border-r lg:border-b-0">
             <SupportTicketList
               tickets={filtered}
               selectedId={selectedTicket?.id ?? null}

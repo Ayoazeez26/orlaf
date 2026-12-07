@@ -43,7 +43,7 @@ export function SupportTicketDetail({
   }
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full min-h-0 flex-col">
       <div className="border-border border-b p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -103,7 +103,7 @@ export function SupportTicketDetail({
         </div>
       </div>
 
-      <div className="flex-1 space-y-4 overflow-y-auto p-5">
+      <div className="min-h-[200px] flex-1 space-y-4 overflow-y-auto p-5">
         {ticket.messages.map((message) => (
           <div
             key={message.id}

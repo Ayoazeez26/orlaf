@@ -26,7 +26,6 @@ export interface PlanTier {
   sublabel: string
   saveBadge?: string
   isBestValue?: boolean
-  isSelected?: boolean
 }
 
 export interface SubscriptionPlan {

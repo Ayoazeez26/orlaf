@@ -86,7 +86,6 @@ export function mapAdminPlans(
         price: tier.price_label,
         interval: tier.interval,
         sublabel: tier.sublabel,
-        isSelected: tier.is_store_sku,
       })
     ),
     includedFeatureIds:
