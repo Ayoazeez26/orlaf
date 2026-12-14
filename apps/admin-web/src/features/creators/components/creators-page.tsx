@@ -2,9 +2,12 @@ import type { AdminCreatorStats } from "@sable/contracts"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { cn } from "@workspace/ui/lib/utils"
 import { useState } from "react"
+import { useCreateInvite } from "@/features/onboarding/api/onboarding-hooks"
+import { OnboardCreatorDialog } from "@/features/onboarding/components/detail/onboard-creator-dialog"
 import { TablePageSkeleton } from "@/features/workspaces/components/page-skeletons"
 import { FROSTED_CARD_SURFACE_CLASS } from "@/features/workspaces/lib/frosted-card"
 import type { WorkspaceRoleId } from "@/features/workspaces/types"
+import { toast, toastMutationError } from "@/lib/toast"
 import { useCreatorsQuery } from "../api/creators-hooks"
 import type { CreatorFilter } from "../constants"
 import { CreatorsPageHeader } from "./creators-page-header"
@@ -22,6 +25,8 @@ const EMPTY_STATS: AdminCreatorStats = {
 export function CreatorsPage({ role }: { role: WorkspaceRoleId }) {
   const [activeFilter, setActiveFilter] = useState<CreatorFilter>("all")
   const [search, setSearch] = useState("")
+  const [onboardOpen, setOnboardOpen] = useState(false)
+  const createInvite = useCreateInvite()
 
   const { data, isPending, isError, error, refetch, isFetching } =
     useCreatorsQuery({ filter: activeFilter, q: search })
@@ -31,7 +36,7 @@ export function CreatorsPage({ role }: { role: WorkspaceRoleId }) {
 
   return (
     <div className="space-y-6 p-4 sm:space-y-8 sm:p-6 lg:p-8">
-      <CreatorsPageHeader />
+      <CreatorsPageHeader onOnboardCreator={() => setOnboardOpen(true)} />
 
       {isPending ? (
         <TablePageSkeleton />
@@ -74,6 +79,25 @@ export function CreatorsPage({ role }: { role: WorkspaceRoleId }) {
           </Card>
         </>
       )}
+
+      <OnboardCreatorDialog
+        open={onboardOpen}
+        onOpenChange={setOnboardOpen}
+        onConfirm={async (payload) => {
+          try {
+            await createInvite.mutateAsync({
+              email: payload.email,
+              firstName: payload.firstName || undefined,
+              lastName: payload.lastName || undefined,
+              note: payload.note || undefined,
+            })
+            toast.success("Invite successfully sent.")
+          } catch (error) {
+            toastMutationError(error, "Failed to send invite.")
+            throw error
+          }
+        }}
+      />
     </div>
   )
 }

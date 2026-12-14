@@ -1,7 +1,13 @@
 import { Button } from "@workspace/ui/components/button"
 import { UserPlus } from "lucide-react"
 
-export function CreatorsPageHeader() {
+interface CreatorsPageHeaderProps {
+  onOnboardCreator?: () => void
+}
+
+export function CreatorsPageHeader({
+  onOnboardCreator,
+}: CreatorsPageHeaderProps) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div>
@@ -12,7 +18,11 @@ export function CreatorsPageHeader() {
           Manage your roster of vertical-drama creators.
         </p>
       </div>
-      <Button type="button" className="shrink-0 gap-2">
+      <Button
+        type="button"
+        className="shrink-0 gap-2"
+        onClick={onOnboardCreator}
+      >
         <UserPlus className="size-4" aria-hidden />
         Onboard Creator
       </Button>
