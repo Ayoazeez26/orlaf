@@ -7,7 +7,6 @@ export interface RevenueSplitTier {
   label: string
   creatorPercent: number
   platformPercent: number
-  affiliatePercent: number
 }
 
 export interface RevenueSplitKpi {

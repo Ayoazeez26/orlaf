@@ -28,7 +28,7 @@ export interface RevenueBySourceItem {
   colorKey: RevenueSourceColorKey
 }
 
-export type PayoutStatus = "completed" | "pending" | "failed"
+export type PayoutStatus = "completed" | "pending" | "processing" | "failed"
 
 export interface RecentPayout {
   id: string
@@ -37,6 +37,8 @@ export interface RecentPayout {
   date: string
   amount: string
   status: PayoutStatus
+  /** Why it failed or was declined, when it did. */
+  failureReason: string | null
 }
 
 export type WalletActivityType = "credit" | "debit"
@@ -66,6 +68,8 @@ export interface BankAccount {
   last4: string
   holderName: string
   isPrimary: boolean
+  /** False for accounts saved before Paystack payouts; they must be re-added. */
+  transfersEnabled: boolean
 }
 
 export type PayoutFrequency = "monthly" | "quarterly"

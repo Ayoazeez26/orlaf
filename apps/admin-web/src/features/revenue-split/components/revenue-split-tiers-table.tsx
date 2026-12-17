@@ -12,7 +12,7 @@ interface RevenueSplitTiersTableProps {
 const HEAD_CLASS =
   "px-4 py-3 text-left font-medium text-muted-foreground text-xs uppercase tracking-wide"
 
-type PercentField = "creatorPercent" | "platformPercent" | "affiliatePercent"
+type PercentField = "creatorPercent" | "platformPercent"
 
 function PercentInput({
   value,
@@ -57,7 +57,8 @@ export function RevenueSplitTiersTable({
           Revenue Split
         </p>
         <p className="text-muted-foreground text-sm">
-          Boosted splits for higher creator tiers.
+          Share of each paid coin's cash value. Free coins (rewards, bundle
+          bonus) earn creators nothing.
         </p>
       </CardHeader>
       <CardContent className="px-0 sm:px-6">
@@ -68,7 +69,6 @@ export function RevenueSplitTiersTable({
                 <th className={HEAD_CLASS}>Tier</th>
                 <th className={HEAD_CLASS}>Creator %</th>
                 <th className={HEAD_CLASS}>Platform %</th>
-                <th className={HEAD_CLASS}>Affiliate %</th>
               </tr>
             </thead>
             <tbody>
@@ -105,20 +105,6 @@ export function RevenueSplitTiersTable({
                     ) : (
                       <span className="tabular-nums">
                         {tier.platformPercent}%
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-4 py-4">
-                    {onChange ? (
-                      <PercentInput
-                        value={tier.affiliatePercent}
-                        onChange={(value) =>
-                          updateField(tier.id, "affiliatePercent", value)
-                        }
-                      />
-                    ) : (
-                      <span className="tabular-nums">
-                        {tier.affiliatePercent}%
                       </span>
                     )}
                   </td>

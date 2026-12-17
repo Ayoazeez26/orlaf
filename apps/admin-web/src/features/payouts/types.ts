@@ -1,6 +1,11 @@
 import type { LucideIcon } from "lucide-react"
 
-export type PayoutStatus = "pending" | "scheduled" | "paid" | "failed"
+export type PayoutStatus =
+  | "pending"
+  | "scheduled"
+  | "processing"
+  | "paid"
+  | "failed"
 
 export type PayoutView = "recent" | "analytics" | "settings"
 
@@ -16,6 +21,9 @@ export interface Payout {
   method: string
   status: PayoutStatus
   date: string
+  failureReason: string | null
+  /** The creator's bank account is a Paystack recipient. */
+  transfersEnabled: boolean
 }
 
 export interface PayoutTrendPoint {

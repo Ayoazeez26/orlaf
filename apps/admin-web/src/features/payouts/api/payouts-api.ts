@@ -1,4 +1,5 @@
 import type {
+  AdminPayoutActionResponse,
   AdminPayoutAnalytics,
   AdminPayoutListQuery,
   AdminPayoutListResponse,
@@ -41,6 +42,8 @@ function mapPayout(item: AdminPayoutListResponse["items"][number]): Payout {
     method: item.method,
     status: mapPayoutStatus(item.status),
     date: item.date,
+    failureReason: item.failure_reason,
+    transfersEnabled: item.transfers_enabled,
   }
 }
 
@@ -78,5 +81,34 @@ export async function approveAdminPayout(
 export async function markAdminPayoutPaid(payoutId: string): Promise<void> {
   await apiRequest(`${BASE}/${encodeURIComponent(payoutId)}/mark-paid`, {
     method: "POST",
+  })
+}
+
+/** Sends an approved payout to the creator's bank through Paystack. */
+export function disburseAdminPayout(
+  payoutId: string
+): Promise<AdminPayoutActionResponse> {
+  return apiRequest<AdminPayoutActionResponse>(
+    `${BASE}/${encodeURIComponent(payoutId)}/disburse`,
+    { method: "POST" }
+  )
+}
+
+export function syncAdminPayout(
+  payoutId: string
+): Promise<AdminPayoutActionResponse> {
+  return apiRequest<AdminPayoutActionResponse>(
+    `${BASE}/${encodeURIComponent(payoutId)}/sync`,
+    { method: "POST" }
+  )
+}
+
+export async function rejectAdminPayout(
+  payoutId: string,
+  reason?: string
+): Promise<void> {
+  await apiRequest(`${BASE}/${encodeURIComponent(payoutId)}/reject`, {
+    method: "POST",
+    body: JSON.stringify({ reason }),
   })
 }

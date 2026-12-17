@@ -38,7 +38,9 @@ export function SettingsEarningsPage() {
   const methods: PayoutMethod[] = data.bankAccounts.map((account) => ({
     id: account.id,
     name: account.bankName,
-    details: `••••${account.last4} · ${account.holderName}`,
+    details: account.transfersEnabled
+      ? `••••${account.last4} · ${account.holderName}`
+      : `••••${account.last4} · ${account.holderName} · Delete and add again to get paid`,
     badges: account.isPrimary ? ["PRIMARY"] : [],
     isPrimary: account.isPrimary,
   }))
@@ -47,7 +49,7 @@ export function SettingsEarningsPage() {
     <div className="space-y-6">
       <SettingsSectionCard
         title="Wallet"
-        description="Live balance from coin unlocks and gifts (after revenue split and hold period)."
+        description="Live balance from coin unlocks and gifts (after revenue split and hold period). Only coins viewers paid for count; free reward and bonus coins don't earn."
       >
         <div className="grid gap-3 sm:grid-cols-3">
           <StatCard label="Available" value={wallet.balance} large />

@@ -38,6 +38,11 @@ export function RecentPayoutsCard({
                   {payout.bankName} ••{payout.last4}
                 </p>
                 <p className="text-muted-foreground text-sm">{payout.date}</p>
+                {payout.failureReason ? (
+                  <p className="text-trend-negative text-xs">
+                    {payout.failureReason}. The amount is back in your wallet.
+                  </p>
+                ) : null}
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-3">

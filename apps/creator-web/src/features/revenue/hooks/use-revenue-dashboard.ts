@@ -2,8 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   createPayoutAccount,
   deletePayoutAccount,
+  fetchPayoutBanks,
   fetchRevenueDashboard,
   requestPayout,
+  resolvePayoutAccount,
   updatePayoutFrequency,
 } from "../api/revenue-api"
 import { revenueKeys } from "../data/query-keys"
@@ -13,6 +15,29 @@ export function useRevenueDashboard() {
   return useQuery({
     queryKey: revenueKeys.dashboard(),
     queryFn: fetchRevenueDashboard,
+  })
+}
+
+export function usePayoutBanks(enabled = true) {
+  return useQuery({
+    queryKey: revenueKeys.banks(),
+    queryFn: fetchPayoutBanks,
+    enabled,
+    staleTime: 6 * 60 * 60 * 1000,
+  })
+}
+
+/** Looks up the account name once a bank and a 10-digit number are entered. */
+export function useResolvePayoutAccount(
+  bankCode: string,
+  accountNumber: string
+) {
+  return useQuery({
+    queryKey: revenueKeys.resolveAccount(bankCode, accountNumber),
+    queryFn: () => resolvePayoutAccount(bankCode, accountNumber),
+    enabled: Boolean(bankCode) && /^\d{10}$/.test(accountNumber),
+    retry: false,
+    staleTime: 10 * 60 * 1000,
   })
 }
 

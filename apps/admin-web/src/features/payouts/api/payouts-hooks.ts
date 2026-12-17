@@ -1,15 +1,26 @@
 import type {
+  AdminPayoutActionResponse,
   AdminPayoutListQuery,
   AnalyticsRangeKey,
   ApproveAdminPayoutRequest,
 } from "@sable/contracts"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import {
+  type QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query"
+import type { Payout } from "../types"
 import {
   approveAdminPayout,
+  disburseAdminPayout,
   fetchAdminPayoutAnalytics,
   fetchAdminPayoutStats,
   listAdminPayouts,
+  mapPayoutStatus,
   markAdminPayoutPaid,
+  rejectAdminPayout,
+  syncAdminPayout,
 } from "./payouts-api"
 
 export const payoutKeys = {
@@ -70,6 +81,64 @@ export function useMarkAdminPayoutPaid() {
 
   return useMutation({
     mutationFn: (payoutId: string) => markAdminPayoutPaid(payoutId),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: payoutKeys.all })
+    },
+  })
+}
+
+/**
+ * Puts the status the server just returned on the payout's row right away;
+ * the refetch that follows fills in everything else.
+ */
+function showReturnedStatus(
+  queryClient: QueryClient,
+  result: AdminPayoutActionResponse
+) {
+  queryClient.setQueriesData<{ items: Payout[]; total: number }>(
+    { queryKey: [...payoutKeys.all, "list"] },
+    (data) =>
+      data && {
+        ...data,
+        items: data.items.map((item) =>
+          item.id === result.id
+            ? { ...item, status: mapPayoutStatus(result.status) }
+            : item
+        ),
+      }
+  )
+}
+
+export function useDisburseAdminPayout() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (payoutId: string) => disburseAdminPayout(payoutId),
+    onSuccess: (result) => showReturnedStatus(queryClient, result),
+    onSettled: async () => {
+      await queryClient.invalidateQueries({ queryKey: payoutKeys.all })
+    },
+  })
+}
+
+export function useSyncAdminPayout() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (payoutId: string) => syncAdminPayout(payoutId),
+    onSuccess: (result) => showReturnedStatus(queryClient, result),
+    onSettled: async () => {
+      await queryClient.invalidateQueries({ queryKey: payoutKeys.all })
+    },
+  })
+}
+
+export function useRejectAdminPayout() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ payoutId, reason }: { payoutId: string; reason?: string }) =>
+      rejectAdminPayout(payoutId, reason),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: payoutKeys.all })
     },

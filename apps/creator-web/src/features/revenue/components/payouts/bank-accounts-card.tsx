@@ -81,6 +81,15 @@ export function BankAccountsCard({
                         Primary
                       </Badge>
                     ) : null}
+                    {!account.transfersEnabled ? (
+                      <Badge
+                        variant="outline"
+                        className="text-[10px] text-amber-600"
+                        title="Saved before automatic payouts. Delete it and add it again."
+                      >
+                        Re-add to get paid
+                      </Badge>
+                    ) : null}
                   </div>
                   <p className="text-muted-foreground text-sm">
                     {account.holderName}

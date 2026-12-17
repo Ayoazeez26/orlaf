@@ -52,7 +52,7 @@ export function WithdrawDialog({
         if (!isPending) onOpenChange(next)
       }}
       title="Withdraw to bank"
-      description="Submit a payout request. Our team reviews and disburses manually."
+      description="Request a payout to your bank. Once our team approves it, it is sent through Paystack."
       footer={
         <div className="flex gap-2">
           <Button

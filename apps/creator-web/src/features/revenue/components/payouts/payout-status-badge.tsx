@@ -6,6 +6,7 @@ import type { PayoutStatus } from "../../types"
 const STATUS_LABELS: Record<PayoutStatus, string> = {
   completed: "Completed",
   pending: "Pending",
+  processing: "Sending",
   failed: "Failed",
 }
 
@@ -24,7 +25,7 @@ export function PayoutStatusBadge({
         "gap-1 border-0 font-normal",
         status === "completed" &&
           "bg-payout-accent-muted text-primary hover:bg-payout-accent-muted",
-        status === "pending" &&
+        (status === "pending" || status === "processing") &&
           "bg-trend-positive-muted text-trend-positive hover:bg-trend-positive-muted",
         status === "failed" &&
           "bg-trend-negative-muted text-trend-negative hover:bg-trend-negative-muted",

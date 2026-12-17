@@ -40,7 +40,6 @@ export function mapRevenueSplitDashboard(data: AdminRevenueSplitDashboard): {
       label: tier.label,
       creatorPercent: tier.creator_percent,
       platformPercent: tier.platform_percent,
-      affiliatePercent: tier.affiliate_percent,
     })),
     settings: {
       currency: data.settings.currency,

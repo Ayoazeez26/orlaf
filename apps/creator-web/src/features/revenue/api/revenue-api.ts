@@ -4,6 +4,8 @@ import type {
   CreateCreatorPayoutRequestResponse,
   CreatorPayoutAccount,
   CreatorRevenueDashboard,
+  PayoutBank,
+  ResolvePayoutAccountResponse,
 } from "@sable/contracts"
 import { apiRequest } from "@/lib/http-client"
 import { mapRevenueDashboard } from "../lib/map-revenue-dashboard"
@@ -14,6 +16,23 @@ const BASE = "/api/v1/studio/revenue"
 export async function fetchRevenueDashboard(): Promise<RevenueDashboardData> {
   const data = await apiRequest<CreatorRevenueDashboard>(`${BASE}/dashboard`)
   return mapRevenueDashboard(data)
+}
+
+export function fetchPayoutBanks(): Promise<PayoutBank[]> {
+  return apiRequest<PayoutBank[]>(`${BASE}/banks`)
+}
+
+export function resolvePayoutAccount(
+  bankCode: string,
+  accountNumber: string
+): Promise<ResolvePayoutAccountResponse> {
+  const params = new URLSearchParams({
+    bank_code: bankCode,
+    account_number: accountNumber,
+  })
+  return apiRequest<ResolvePayoutAccountResponse>(
+    `${BASE}/banks/resolve?${params.toString()}`
+  )
 }
 
 export async function createPayoutAccount(

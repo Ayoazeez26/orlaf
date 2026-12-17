@@ -16,6 +16,10 @@ export enum CreatorEarningsEntryType {
   UNLOCK_CREDIT = "unlock_credit",
   PAYOUT_DEBIT = "payout_debit",
   ADJUSTMENT = "adjustment",
+  PROMOTION_DEBIT = "promotion_debit",
+  PROMOTION_REFUND = "promotion_refund",
+  /** Earnings taken back because the viewer's coin purchase was refunded. */
+  REFUND_CLAWBACK = "refund_clawback",
 }
 
 export enum CreatorEarningsDirection {
@@ -26,6 +30,8 @@ export enum CreatorEarningsDirection {
 export enum PayoutRequestStatus {
   PENDING = "pending",
   SCHEDULED = "scheduled",
+  /** Sent to Paystack; waiting for the transfer webhook. */
+  PROCESSING = "processing",
   PAID = "paid",
   FAILED = "failed",
   REJECTED = "rejected",
@@ -58,9 +64,28 @@ export interface CreatorPayoutAccount {
   id: string
   bank_name: string
   last4: string
+  /** Account name as resolved by the bank. */
   holder_name: string
   is_primary: boolean
+  /** False for accounts added before Paystack payouts; the creator must re-add them. */
+  transfers_enabled: boolean
   created_at: string
+}
+
+/** A bank that can receive Paystack transfers. */
+export interface PayoutBank {
+  code: string
+  name: string
+}
+
+export interface ResolvePayoutAccountQuery {
+  bank_code: string
+  account_number: string
+}
+
+export interface ResolvePayoutAccountResponse {
+  account_name: string
+  bank_name: string
 }
 
 export interface CreatorPayoutHistoryItem {
@@ -72,6 +97,7 @@ export interface CreatorPayoutHistoryItem {
   status: PayoutRequestStatus
   created_at: string
   processed_at: string | null
+  failure_reason: string | null
 }
 
 export interface CreatorRevenueDashboard {
@@ -84,9 +110,10 @@ export interface CreatorRevenueDashboard {
 }
 
 export interface CreateCreatorPayoutAccountRequest {
-  bank_name: string
+  /** Paystack bank code from GET /studio/revenue/banks. */
+  bank_code: string
+  /** 10-digit NUBAN. Sent to Paystack and never stored by us. */
   account_number: string
-  holder_name: string
   is_primary?: boolean
 }
 
@@ -116,6 +143,9 @@ export interface AdminPayoutListItem {
   status: PayoutRequestStatus
   date: string
   scheduled_for: string | null
+  failure_reason: string | null
+  /** The bank account has a Paystack recipient, so "Send via Paystack" works. */
+  transfers_enabled: boolean
 }
 
 export interface AdminPayoutListResponse {
@@ -177,6 +207,17 @@ export interface AdminPayoutStats {
   pending_count: number
 }
 
+export interface RejectAdminPayoutRequest {
+  reason?: string
+}
+
+export interface AdminPayoutActionResponse {
+  id: string
+  status: PayoutRequestStatus
+  /** Set when Paystack has not confirmed the result yet. */
+  message?: string
+}
+
 export interface ApproveAdminPayoutRequest {
   scheduled_for: string
   internal_note?: string
@@ -186,8 +227,8 @@ export interface AdminRevenueSplitTier {
   id: CreatorRevenueSplitTier
   label: string
   creator_percent: number
+  /** Always 100 - creator_percent. */
   platform_percent: number
-  affiliate_percent: number
 }
 
 export interface AdminRevenueSplitKpi {
@@ -205,13 +246,15 @@ export interface AdminRevenueSplitDashboard {
     hold_period_days: number
     minimum_payout_minor: number
     auto_payouts_enabled: boolean
+    /** Kobo per 1,000 promotion impressions. */
+    promotion_cpm_minor: number
   }
 }
 
 export interface UpdateAdminRevenueSplitTierRequest {
   creator_percent: number
-  platform_percent: number
-  affiliate_percent: number
+  /** Optional; if sent it must equal 100 - creator_percent. */
+  platform_percent?: number
 }
 
 export interface UpdatePlatformPayoutSettingsRequest {
@@ -219,4 +262,6 @@ export interface UpdatePlatformPayoutSettingsRequest {
   holdPeriodDays?: number
   minimumPayoutMinor?: number
   autoPayoutsEnabled?: boolean
+  /** Kobo per 1,000 promotion impressions. */
+  promotionCpmMinor?: number
 }

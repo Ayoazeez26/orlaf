@@ -112,9 +112,15 @@ export function mapRevenueDashboard(
       status:
         payout.status === "paid"
           ? "completed"
-          : payout.status === "failed"
+          : payout.status === "failed" || payout.status === "rejected"
             ? "failed"
-            : "pending",
+            : payout.status === "processing"
+              ? "processing"
+              : "pending",
+      failureReason:
+        payout.status === "failed" || payout.status === "rejected"
+          ? payout.failure_reason
+          : null,
     })),
     bankAccounts: data.bank_accounts.map((account) => ({
       id: account.id,
@@ -122,6 +128,7 @@ export function mapRevenueDashboard(
       last4: account.last4,
       holderName: account.holder_name,
       isPrimary: account.is_primary,
+      transfersEnabled: account.transfers_enabled,
     })),
     analyticsKpis: [
       {
