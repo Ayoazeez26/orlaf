@@ -1,7 +1,15 @@
-import { Button } from "@workspace/ui/components/button"
-import { ChevronDown } from "lucide-react"
+import type { AnalyticsRangeKey } from "@sable/contracts"
+import { DateRangeSelect } from "@/features/workspaces/components/date-range-select"
 
-export function StreamersPageHeader() {
+interface StreamersPageHeaderProps {
+  range: AnalyticsRangeKey
+  onRangeChange: (range: AnalyticsRangeKey) => void
+}
+
+export function StreamersPageHeader({
+  range,
+  onRangeChange,
+}: StreamersPageHeaderProps) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div>
@@ -13,10 +21,7 @@ export function StreamersPageHeader() {
           regions.
         </p>
       </div>
-      <Button type="button" variant="outline" className="shrink-0 gap-2">
-        Last 30 days
-        <ChevronDown className="size-4" aria-hidden />
-      </Button>
+      <DateRangeSelect value={range} onChange={onRangeChange} />
     </div>
   )
 }

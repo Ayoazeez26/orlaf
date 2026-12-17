@@ -1,6 +1,8 @@
+import type { AnalyticsRangeKey } from "@sable/contracts"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { cn } from "@workspace/ui/lib/utils"
 import { useMemo, useState } from "react"
+import { DEFAULT_DATE_RANGE } from "@/features/workspaces/components/date-range-select"
 import { FROSTED_CARD_SURFACE_CLASS } from "@/features/workspaces/lib/frosted-card"
 import type { WorkspaceRoleId } from "@/features/workspaces/types"
 import { toast, toastMutationError } from "@/lib/toast"
@@ -38,10 +40,12 @@ export function PromotionsPage({ role }: { role: WorkspaceRoleId }) {
   const [search, setSearch] = useState("")
   const [dialog, setDialog] = useState<PromotionDialogState>(null)
   const [newCampaignOpen, setNewCampaignOpen] = useState(false)
+  const [range, setRange] = useState<AnalyticsRangeKey>(DEFAULT_DATE_RANGE)
 
   const { data, isLoading, isError } = useAdminPromotionsList({
     status: activeFilter,
     search,
+    range,
   })
 
   const activeCampaign = dialog?.campaign ?? null
@@ -113,8 +117,14 @@ export function PromotionsPage({ role }: { role: WorkspaceRoleId }) {
 
   return (
     <div className="space-y-6 p-4 sm:space-y-8 sm:p-6 lg:p-8">
-      <PromotionsPageHeader onNewCampaign={() => setNewCampaignOpen(true)} />
-      {data ? <PromotionsStatCards summary={data.summary} /> : null}
+      <PromotionsPageHeader
+        range={range}
+        onRangeChange={setRange}
+        onNewCampaign={() => setNewCampaignOpen(true)}
+      />
+      {data ? (
+        <PromotionsStatCards summary={data.summary} range={range} />
+      ) : null}
 
       <Card className={cn(FROSTED_CARD_SURFACE_CLASS, "py-6")}>
         <CardContent className="flex flex-col gap-5 px-4 sm:px-6">

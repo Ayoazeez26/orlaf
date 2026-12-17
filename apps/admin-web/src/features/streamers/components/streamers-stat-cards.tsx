@@ -1,14 +1,16 @@
-import type { AdminStreamerStats } from "@sable/contracts"
+import type { AdminStreamerStats, AnalyticsRangeKey } from "@sable/contracts"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { cn } from "@workspace/ui/lib/utils"
 import type { LucideIcon } from "lucide-react"
 import { Sparkles, UserCheck, Users, UserX } from "lucide-react"
+import { rangeDaysLabel } from "@/features/workspaces/components/date-range-select"
 import { FROSTED_CARD_SURFACE_CLASS } from "@/features/workspaces/lib/frosted-card"
 import { TONE_CHIP_CLASS } from "@/features/workspaces/lib/tones"
 import type { Tone } from "@/features/workspaces/types"
 
 interface StreamersStatCardsProps {
   stats: AdminStreamerStats
+  range: AnalyticsRangeKey
 }
 
 interface Stat {
@@ -18,7 +20,7 @@ interface Stat {
   tone: Tone
 }
 
-export function StreamersStatCards({ stats }: StreamersStatCardsProps) {
+export function StreamersStatCards({ stats, range }: StreamersStatCardsProps) {
   const cards: Stat[] = [
     {
       label: "Total streamers",
@@ -39,8 +41,8 @@ export function StreamersStatCards({ stats }: StreamersStatCardsProps) {
       tone: "danger",
     },
     {
-      label: "New this month",
-      value: stats.newThisMonth,
+      label: `New in last ${rangeDaysLabel(range)}`,
+      value: stats.newInRange ?? stats.newThisMonth,
       icon: Sparkles,
       tone: "warning",
     },

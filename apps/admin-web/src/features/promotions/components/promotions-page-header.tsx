@@ -1,24 +1,19 @@
+import type { AnalyticsRangeKey } from "@sable/contracts"
 import { Button } from "@workspace/ui/components/button"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select"
 import { Plus } from "lucide-react"
-import { useState } from "react"
-import { PROMOTION_TIME_RANGES } from "../constants"
+import { DateRangeSelect } from "@/features/workspaces/components/date-range-select"
 
 interface PromotionsPageHeaderProps {
+  range: AnalyticsRangeKey
+  onRangeChange: (range: AnalyticsRangeKey) => void
   onNewCampaign?: () => void
 }
 
 export function PromotionsPageHeader({
+  range,
+  onRangeChange,
   onNewCampaign,
 }: PromotionsPageHeaderProps) {
-  const [timeRange, setTimeRange] = useState<string>("Last 30 days")
-
   return (
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div>
@@ -30,18 +25,7 @@ export function PromotionsPageHeader({
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Select value={timeRange} onValueChange={setTimeRange}>
-          <SelectTrigger className="h-9 w-[150px]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {PROMOTION_TIME_RANGES.map((range) => (
-              <SelectItem key={range} value={range}>
-                {range}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <DateRangeSelect value={range} onChange={onRangeChange} />
         <Button type="button" className="gap-2" onClick={onNewCampaign}>
           <Plus className="size-4" aria-hidden />
           New campaign

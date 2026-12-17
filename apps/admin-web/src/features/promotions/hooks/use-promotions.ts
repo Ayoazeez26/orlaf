@@ -32,6 +32,8 @@ export function useAdminPromotionsList(query: AdminListPromotionsQuery) {
         campaigns: response.campaigns,
       }
     },
+    // Keep the table on screen while another filter or range loads.
+    placeholderData: (prev) => prev,
   })
 }
 

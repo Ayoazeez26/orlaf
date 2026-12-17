@@ -1,3 +1,4 @@
+import type { AnalyticsRangeKey } from "./analytics.js"
 /**
  * Promotions API types — creator studio campaigns and admin review.
  */
@@ -171,6 +172,12 @@ export interface AdminCreatePromotionRequest {
 export interface AdminListPromotionsQuery {
   status?: AdminPromotionFilter
   search?: string
+  /**
+   * Only campaigns that ran during the window (end date inside it or later);
+   * the summary's impression/spend totals cover the same window. Omitted:
+   * every campaign, totals over 30 days.
+   */
+  range?: AnalyticsRangeKey
 }
 
 export function toAdminPromotionStatus(

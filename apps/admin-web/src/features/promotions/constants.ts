@@ -34,10 +34,3 @@ export const PROMOTION_STATUS_BADGE_CLASS: Record<PromotionStatus, string> = {
   rejected: "bg-red-500/10 text-red-600",
   ended: "bg-muted text-muted-foreground",
 }
-
-export const PROMOTION_TIME_RANGES = [
-  "Last 7 days",
-  "Last 30 days",
-  "Last 90 days",
-  "This year",
-] as const

@@ -1,3 +1,4 @@
+import type { AnalyticsRangeKey } from "./analytics.js"
 /**
  * @sable/contracts — admin streamers (viewer accounts)
  */
@@ -26,6 +27,8 @@ export interface AdminStreamerStats {
   active: number
   suspended: number
   newThisMonth: number
+  /** Streamers who joined in the requested range (default 30 days). */
+  newInRange?: number
 }
 
 export interface AdminStreamerListResponse {
@@ -39,6 +42,8 @@ export interface AdminStreamerListResponse {
 export type AdminStreamerListFilter = "all" | "active" | "suspended" | "new"
 
 export interface AdminStreamerListQuery {
+  /** Window for "new" streamers and watch time. Default 30 days. */
+  range?: AnalyticsRangeKey
   filter?: AdminStreamerListFilter
   q?: string
   page?: number

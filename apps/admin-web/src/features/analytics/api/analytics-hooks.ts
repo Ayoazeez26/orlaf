@@ -18,9 +18,12 @@ export function useAdminAnalyticsOverview(range: AnalyticsRangeKey) {
   })
 }
 
-export function useAdminAnalyticsSummary() {
+/** `views_30d` covers `range` when given (default 30 days). */
+export function useAdminAnalyticsSummary(range?: AnalyticsRangeKey) {
   return useQuery({
-    queryKey: [...adminAnalyticsKeys.all, "summary"] as const,
-    queryFn: fetchAdminAnalyticsSummary,
+    queryKey: [...adminAnalyticsKeys.all, "summary", range ?? "30d"] as const,
+    queryFn: () => fetchAdminAnalyticsSummary(range),
+    // Keep the old numbers on screen while another range loads.
+    placeholderData: (prev) => prev,
   })
 }

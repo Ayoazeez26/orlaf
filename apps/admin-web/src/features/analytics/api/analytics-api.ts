@@ -13,6 +13,10 @@ export function fetchAdminAnalyticsOverview(
   )
 }
 
-export function fetchAdminAnalyticsSummary(): Promise<AdminAnalyticsSummary> {
-  return apiRequest<AdminAnalyticsSummary>("/api/v1/admin/analytics/summary")
+export function fetchAdminAnalyticsSummary(
+  range?: AnalyticsRangeKey
+): Promise<AdminAnalyticsSummary> {
+  return apiRequest<AdminAnalyticsSummary>(
+    `/api/v1/admin/analytics/summary${range ? `?range=${range}` : ""}`
+  )
 }

@@ -1,5 +1,6 @@
 import type {
   AdminPayoutListQuery,
+  AnalyticsRangeKey,
   ApproveAdminPayoutRequest,
 } from "@sable/contracts"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -15,7 +16,8 @@ export const payoutKeys = {
   all: ["admin-payouts"] as const,
   list: (query: AdminPayoutListQuery = {}) =>
     [...payoutKeys.all, "list", query] as const,
-  stats: () => [...payoutKeys.all, "stats"] as const,
+  stats: (range: AnalyticsRangeKey = "30d") =>
+    [...payoutKeys.all, "stats", range] as const,
   analytics: () => [...payoutKeys.all, "analytics"] as const,
 }
 
@@ -26,10 +28,12 @@ export function useAdminPayouts(query: AdminPayoutListQuery = {}) {
   })
 }
 
-export function useAdminPayoutStats() {
+/** `paid_30d_minor` / `creators_paid_30d` cover `range` when given. */
+export function useAdminPayoutStats(range?: AnalyticsRangeKey) {
   return useQuery({
-    queryKey: payoutKeys.stats(),
-    queryFn: () => fetchAdminPayoutStats(),
+    queryKey: payoutKeys.stats(range),
+    queryFn: () => fetchAdminPayoutStats(range),
+    placeholderData: (prev) => prev,
   })
 }
 

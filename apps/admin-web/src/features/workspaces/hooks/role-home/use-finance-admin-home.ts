@@ -1,3 +1,4 @@
+import type { AnalyticsRangeKey } from "@sable/contracts"
 import { PayoutRequestStatus } from "@sable/contracts"
 import { useQuery } from "@tanstack/react-query"
 import { Banknote, Coins, CreditCard, Link, Users, Wallet } from "lucide-react"
@@ -12,6 +13,7 @@ import {
   subscriptionKeys,
   useAdminSubscriptionPurchases,
 } from "@/features/subscriptions/api/subscriptions-hooks"
+import { rangeDaysLabel } from "../../components/date-range-select"
 import {
   formatKoboCompact,
   percentOf,
@@ -25,13 +27,13 @@ function usePayoutCount(status: PayoutRequestStatus) {
   return query.data?.total ?? 0
 }
 
-export function useFinanceAdminHome(): RoleHomeState {
+export function useFinanceAdminHome(range: AnalyticsRangeKey): RoleHomeState {
   const subscriptionStatsQuery = useQuery({
     queryKey: [...subscriptionKeys.stats(), "raw"],
     queryFn: fetchAdminSubscriptionStats,
   })
-  const economyQuery = useAdminEconomyStats()
-  const payoutStatsQuery = useAdminPayoutStats()
+  const economyQuery = useAdminEconomyStats(range)
+  const payoutStatsQuery = useAdminPayoutStats(range)
   const failedSubscriptionsQuery = useAdminSubscriptionPurchases({
     filter: "failed",
     page: 1,
@@ -126,7 +128,7 @@ export function useFinanceAdminHome(): RoleHomeState {
             {
               id: "coins-sold",
               title: `${formatCompactCount(economy?.coins_sold_30d ?? 0)} coins sold`,
-              subtitle: `${plural(economy?.purchases_30d ?? 0, "purchase")} in the last 30 days`,
+              subtitle: `${plural(economy?.purchases_30d ?? 0, "purchase")} in the last ${rangeDaysLabel(range)}`,
               icon: Coins,
               tone: "warning",
               to: "coin-economy",
@@ -143,7 +145,7 @@ export function useFinanceAdminHome(): RoleHomeState {
         },
         {
           kind: "stats",
-          title: "Last 30 days",
+          title: `Last ${rangeDaysLabel(range)}`,
           rows: [
             {
               label: "Paid out to creators",

@@ -1,5 +1,12 @@
-import { ROLE_HOME_HOOKS, type RoleHomeState } from "../../hooks/role-home"
+import type { AnalyticsRangeKey } from "@sable/contracts"
+import { useState } from "react"
+import {
+  ROLE_HOME_HAS_DATE_RANGE,
+  ROLE_HOME_HOOKS,
+  type RoleHomeState,
+} from "../../hooks/role-home"
 import type { WorkspaceConfig } from "../../types"
+import { DEFAULT_DATE_RANGE } from "../date-range-select"
 import { HomePageSkeleton } from "../page-skeletons"
 import { MetricCardsRow } from "./metric-cards-row"
 import { PrimaryPanelCard } from "./primary-panel-card"
@@ -13,15 +20,31 @@ interface HomePageProps {
 export function HomePage({ config }: HomePageProps) {
   // Each role loads different data; remount when the role changes so the
   // hook order stays fixed for the life of the component.
-  return <RoleHome key={config.id} useRoleHome={ROLE_HOME_HOOKS[config.id]} />
+  return (
+    <RoleHome
+      key={config.id}
+      useRoleHome={ROLE_HOME_HOOKS[config.id]}
+      hasDateRange={ROLE_HOME_HAS_DATE_RANGE[config.id]}
+    />
+  )
 }
 
-function RoleHome({ useRoleHome }: { useRoleHome: () => RoleHomeState }) {
-  const { home, isPending } = useRoleHome()
+function RoleHome({
+  useRoleHome,
+  hasDateRange,
+}: {
+  useRoleHome: (range: AnalyticsRangeKey) => RoleHomeState
+  hasDateRange: boolean
+}) {
+  const [range, setRange] = useState<AnalyticsRangeKey>(DEFAULT_DATE_RANGE)
+  const { home, isPending } = useRoleHome(range)
 
   return (
     <div className="space-y-6 p-4 sm:space-y-8 sm:p-6 lg:p-8">
-      <WelcomeHeader />
+      <WelcomeHeader
+        range={hasDateRange ? range : undefined}
+        onRangeChange={hasDateRange ? setRange : undefined}
+      />
       {isPending ? (
         <HomePageSkeleton />
       ) : (

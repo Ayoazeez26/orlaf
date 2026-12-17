@@ -1,7 +1,13 @@
-import { Button } from "@workspace/ui/components/button"
-import { ChevronDown } from "lucide-react"
+import type { AnalyticsRangeKey } from "@sable/contracts"
+import { DateRangeSelect } from "../date-range-select"
 
-export function WelcomeHeader() {
+interface WelcomeHeaderProps {
+  /** Omit for homes that have no numbers for a period. */
+  range?: AnalyticsRangeKey
+  onRangeChange?: (range: AnalyticsRangeKey) => void
+}
+
+export function WelcomeHeader({ range, onRangeChange }: WelcomeHeaderProps) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div>
@@ -12,10 +18,9 @@ export function WelcomeHeader() {
           Monitor platform health and activity.
         </p>
       </div>
-      <Button type="button" variant="outline" className="shrink-0 gap-2">
-        Last 30 days
-        <ChevronDown className="size-4" aria-hidden />
-      </Button>
+      {range && onRangeChange ? (
+        <DateRangeSelect value={range} onChange={onRangeChange} />
+      ) : null}
     </div>
   )
 }

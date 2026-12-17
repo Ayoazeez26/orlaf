@@ -3,6 +3,7 @@ import type {
   AdminPayoutListQuery,
   AdminPayoutListResponse,
   AdminPayoutStats,
+  AnalyticsRangeKey,
   ApproveAdminPayoutRequest,
 } from "@sable/contracts"
 import { apiRequest } from "@/lib/http-client"
@@ -10,15 +11,19 @@ import type { Payout } from "../types"
 
 const BASE = "/api/v1/admin/payouts"
 
-export function fetchAdminPayoutStats(): Promise<AdminPayoutStats> {
-  return apiRequest<AdminPayoutStats>(`${BASE}/stats`)
+export function fetchAdminPayoutStats(
+  range?: AnalyticsRangeKey
+): Promise<AdminPayoutStats> {
+  return apiRequest<AdminPayoutStats>(
+    `${BASE}/stats${range ? `?range=${range}` : ""}`
+  )
 }
 
 export function fetchAdminPayoutAnalytics(): Promise<AdminPayoutAnalytics> {
   return apiRequest<AdminPayoutAnalytics>(`${BASE}/analytics`)
 }
 
-function mapPayoutStatus(
+export function mapPayoutStatus(
   status: AdminPayoutListResponse["items"][number]["status"]
 ): Payout["status"] {
   if (status === "rejected") return "failed"

@@ -18,6 +18,9 @@ export async function fetchAdminPromotionsList(
   if (params?.search?.trim()) {
     search.set("search", params.search.trim())
   }
+  if (params?.range) {
+    search.set("range", params.range)
+  }
 
   const query = search.toString()
   return apiRequest<AdminPromotionsListResponse>(

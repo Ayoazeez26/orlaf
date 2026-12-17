@@ -4,6 +4,7 @@ import type {
   AdminCoinPurchaseListQuery,
   AdminCoinPurchaseListResponse,
   AdminEconomyStats,
+  AnalyticsRangeKey,
   CreateAdminCoinBundleRequest,
   UpdateAdminCoinBundleRequest,
 } from "@sable/contracts"
@@ -30,8 +31,12 @@ export function listAdminCoinPurchases(
   )
 }
 
-export function fetchAdminEconomyStats(): Promise<AdminEconomyStats> {
-  return apiRequest<AdminEconomyStats>(`${BASE}/stats`)
+export function fetchAdminEconomyStats(
+  range?: AnalyticsRangeKey
+): Promise<AdminEconomyStats> {
+  return apiRequest<AdminEconomyStats>(
+    `${BASE}/stats${range ? `?range=${range}` : ""}`
+  )
 }
 
 export function createAdminCoinBundle(

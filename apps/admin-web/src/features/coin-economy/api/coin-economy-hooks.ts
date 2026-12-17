@@ -1,5 +1,6 @@
 import type {
   AdminCoinPurchaseListQuery,
+  AnalyticsRangeKey,
   CreateAdminCoinBundleRequest,
   UpdateAdminCoinBundleRequest,
 } from "@sable/contracts"
@@ -21,7 +22,8 @@ export const coinEconomyKeys = {
   bundles: () => [...coinEconomyKeys.all, "bundles"] as const,
   purchases: (query: AdminCoinPurchaseListQuery) =>
     [...coinEconomyKeys.all, "purchases", query] as const,
-  stats: () => [...coinEconomyKeys.all, "stats"] as const,
+  stats: (range: AnalyticsRangeKey = "30d") =>
+    [...coinEconomyKeys.all, "stats", range] as const,
 }
 
 export function useAdminCoinBundles() {
@@ -84,10 +86,12 @@ export function useAdminCoinPurchases(query: AdminCoinPurchaseListQuery = {}) {
   })
 }
 
-export function useAdminEconomyStats() {
+/** The `*_30d` fields cover `range` when given (default 30 days). */
+export function useAdminEconomyStats(range?: AnalyticsRangeKey) {
   return useQuery({
-    queryKey: coinEconomyKeys.stats(),
-    queryFn: fetchAdminEconomyStats,
+    queryKey: coinEconomyKeys.stats(range),
+    queryFn: () => fetchAdminEconomyStats(range),
+    placeholderData: (prev) => prev,
     staleTime: 60_000,
   })
 }

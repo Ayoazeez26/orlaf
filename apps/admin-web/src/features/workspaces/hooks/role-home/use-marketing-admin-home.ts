@@ -1,5 +1,6 @@
 import type {
   AdminPromotionCampaign,
+  AnalyticsRangeKey,
   PromotionPlacement,
 } from "@sable/contracts"
 import { Clock, Megaphone, PauseCircle, TrendingUp, Wallet } from "lucide-react"
@@ -32,8 +33,8 @@ function topCampaigns(campaigns: AdminPromotionCampaign[]) {
     .slice(0, 3)
 }
 
-export function useMarketingAdminHome(): RoleHomeState {
-  const promotionsQuery = useAdminPromotionsList({})
+export function useMarketingAdminHome(range: AnalyticsRangeKey): RoleHomeState {
+  const promotionsQuery = useAdminPromotionsList({ range })
 
   const summary = promotionsQuery.data?.summary
   const campaigns = promotionsQuery.data?.campaigns ?? []
@@ -58,12 +59,12 @@ export function useMarketingAdminHome(): RoleHomeState {
           icon: Clock,
         },
         {
-          label: "Impressions (30d)",
+          label: `Impressions (${range})`,
           value: formatCompactCount(summary?.totalImpressions30d ?? 0),
           icon: TrendingUp,
         },
         {
-          label: "Ad Spend (30d)",
+          label: `Ad Spend (${range})`,
           value: formatNairaCompact(summary?.totalSpend30d ?? 0),
           icon: Wallet,
         },

@@ -1,3 +1,4 @@
+import type { AnalyticsRangeKey } from "@sable/contracts"
 import { Link } from "@tanstack/react-router"
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
 import { Button } from "@workspace/ui/components/button"
@@ -10,6 +11,8 @@ interface StreamersTableProps {
   streamers: Streamer[]
   role: WorkspaceRoleId
   isRefreshing?: boolean
+  /** Watch hours cover this window. */
+  range?: AnalyticsRangeKey
 }
 
 const HEAD_CLASS =
@@ -19,6 +22,7 @@ export function StreamersTable({
   streamers,
   role,
   isRefreshing = false,
+  range = "30d",
 }: StreamersTableProps) {
   if (streamers.length === 0) {
     return (
@@ -42,7 +46,7 @@ export function StreamersTable({
             <th className={HEAD_CLASS}>Username</th>
             <th className={HEAD_CLASS}>Plan</th>
             <th className={HEAD_CLASS}>Location</th>
-            <th className={HEAD_CLASS}>Watch Hours</th>
+            <th className={HEAD_CLASS}>Watch Hours ({range})</th>
             <th className={HEAD_CLASS}>Lifetime Spend</th>
             <th className={HEAD_CLASS}>Status</th>
             <th className={HEAD_CLASS}>

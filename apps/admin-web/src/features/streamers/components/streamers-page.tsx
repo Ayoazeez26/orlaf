@@ -1,7 +1,8 @@
-import type { AdminStreamerStats } from "@sable/contracts"
+import type { AdminStreamerStats, AnalyticsRangeKey } from "@sable/contracts"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { cn } from "@workspace/ui/lib/utils"
 import { useState } from "react"
+import { DEFAULT_DATE_RANGE } from "@/features/workspaces/components/date-range-select"
 import { TablePageSkeleton } from "@/features/workspaces/components/page-skeletons"
 import { FROSTED_CARD_SURFACE_CLASS } from "@/features/workspaces/lib/frosted-card"
 import type { WorkspaceRoleId } from "@/features/workspaces/types"
@@ -23,22 +24,23 @@ const EMPTY_STATS: AdminStreamerStats = {
 export function StreamersPage({ role }: { role: WorkspaceRoleId }) {
   const [activeFilter, setActiveFilter] = useState<StreamerFilter>("all")
   const [search, setSearch] = useState("")
+  const [range, setRange] = useState<AnalyticsRangeKey>(DEFAULT_DATE_RANGE)
 
   const { data, isPending, isError, error, refetch, isFetching } =
-    useStreamersQuery({ filter: activeFilter, q: search })
+    useStreamersQuery({ filter: activeFilter, q: search, range })
 
   const streamers = (data?.items ?? []).map(mapStreamerListItem)
   const stats = data?.stats ?? EMPTY_STATS
 
   return (
     <div className="space-y-6 p-4 sm:space-y-8 sm:p-6 lg:p-8">
-      <StreamersPageHeader />
+      <StreamersPageHeader range={range} onRangeChange={setRange} />
 
       {isPending ? (
         <TablePageSkeleton />
       ) : (
         <>
-          <StreamersStatCards stats={stats} />
+          <StreamersStatCards stats={stats} range={range} />
 
           <Card className={cn(FROSTED_CARD_SURFACE_CLASS, "py-6")}>
             <CardContent className="flex flex-col gap-5 px-4 sm:px-6">
@@ -69,6 +71,7 @@ export function StreamersPage({ role }: { role: WorkspaceRoleId }) {
                   streamers={streamers}
                   role={role}
                   isRefreshing={isFetching}
+                  range={range}
                 />
               )}
             </CardContent>

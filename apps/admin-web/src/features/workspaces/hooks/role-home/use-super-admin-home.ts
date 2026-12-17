@@ -1,4 +1,4 @@
-import type { AuditLogEntry } from "@sable/contracts"
+import type { AnalyticsRangeKey, AuditLogEntry } from "@sable/contracts"
 import {
   AlertTriangle,
   Clock,
@@ -47,8 +47,8 @@ function mapAuditItem(entry: AuditLogEntry): PanelItem {
   }
 }
 
-export function useSuperAdminHome(): RoleHomeState {
-  const summaryQuery = useAdminAnalyticsSummary()
+export function useSuperAdminHome(range: AnalyticsRangeKey): RoleHomeState {
+  const summaryQuery = useAdminAnalyticsSummary(range)
   const auditQuery = useAuditLogQuery({ page: 1, pageSize: 6 })
 
   const summary = summaryQuery.data
@@ -72,7 +72,7 @@ export function useSuperAdminHome(): RoleHomeState {
           icon: TrendingUp,
         },
         {
-          label: "Platform Views",
+          label: `Platform Views (${range})`,
           value: formatCompactCount(summary?.views_30d ?? 0),
           icon: Eye,
         },

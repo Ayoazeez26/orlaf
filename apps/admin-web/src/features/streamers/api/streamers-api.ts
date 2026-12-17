@@ -3,10 +3,13 @@ import type {
   AdminStreamerListFilter,
   AdminStreamerListResponse,
   AdminSuspendStreamerRequest,
+  AnalyticsRangeKey,
 } from "@sable/contracts"
 import { apiRequest } from "@/lib/http-client"
 
 export interface ListStreamersParams {
+  /** Window for "new" streamers and watch hours. */
+  range?: AnalyticsRangeKey
   filter?: AdminStreamerListFilter
   q?: string
   page?: number
@@ -18,6 +21,7 @@ function buildListQuery(params: ListStreamersParams): string {
   if (params.filter && params.filter !== "all")
     search.set("filter", params.filter)
   if (params.q?.trim()) search.set("q", params.q.trim())
+  if (params.range) search.set("range", params.range)
   if (params.page) search.set("page", String(params.page))
   if (params.pageSize) search.set("pageSize", String(params.pageSize))
   const qs = search.toString()
